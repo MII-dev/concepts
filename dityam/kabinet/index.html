@@ -239,6 +239,29 @@ body.clean .mock{display:none}
 .mdl .x:hover{background:var(--blue-s)}
 .mdl p{color:var(--ink2);margin-top:10px;line-height:1.5}
 .mdl .acts{margin-top:22px;gap:12px}
+.mdl.xw{width:min(1100px,100%)}
+.vk{font-size:12.5px;font-weight:700;color:var(--pur);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.vc{border:1px solid var(--line2);border-radius:18px;padding:18px 18px 16px;display:flex;flex-direction:column}
+.vc.on{border:2px solid var(--blue);padding:17px 17px 15px}
+.vh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vh b{font-size:18px;font-weight:600}
+.vno{flex:none;width:28px;height:28px;border-radius:8px;background:var(--blue-l);color:var(--blue-ink);display:grid;place-items:center;font-weight:700;font-size:14px}
+.vh .chip{height:26px;font-size:13px;margin-left:auto}
+.mdl .vsum{margin-top:8px;line-height:1.45}
+.vc h5,.vcom h5{font-size:12.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.03em;margin:16px 0 6px}
+.vc ol,.vc ul,.vcom ul{margin:0;padding-left:20px;color:var(--ink2);font-size:14.5px;line-height:1.5}
+.vc li+li,.vcom li+li{margin-top:5px}
+.mdl .vc p.s{font-size:14.5px;margin:0}
+.vc code,.vcom code{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:#edf1f7;padding:0 4px;border-radius:5px;color:var(--ink);overflow-wrap:anywhere}
+.vcom code{background:#fff}
+.vpm{display:grid;gap:8px;margin-top:16px}
+.vpm>div{border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;color:var(--ink2)}
+.vpm .p{background:var(--ok-s)}.vpm .m{background:var(--warn-s)}
+.vpm b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+.vc .btn{margin-top:auto;align-self:flex-start}.vc .vpm{margin-bottom:16px}
+.vcom{margin-top:16px;background:var(--blue-s);border-radius:18px;padding:2px 18px 16px}
+@media(max-width:760px){.vgrid{grid-template-columns:1fr}.mdl.xw{padding:22px 16px 20px}}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:13px 20px;border-radius:14px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:min(560px,calc(100vw - 40px));text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .srch{width:min(720px,100%);padding:22px}
@@ -590,6 +613,9 @@ body.clean .abar,body.clean .ascheme{display:none}
 @keyframes adash{to{background-position:13px 0}}
 .acap{display:flex;align-items:flex-start;gap:10px;color:#dfe3e8;font-size:13.5px}
 .acap b{color:#fff}
+.acap .amore{color:#9cbcff;font-weight:600;white-space:nowrap}
+.acap .amore:hover{color:#fff;text-decoration:underline}
+.tour button.doc{width:100%;background:#fff;text-align:left}
 .ach{flex:none;font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;border-radius:6px;padding:3px 7px;margin-top:1px;white-space:nowrap}
 .ach.b{background:#22396e;color:#a9c3ff}.ach.s{background:#3b2766;color:#d9c3ff}.ach.k{background:#3a3f48;color:#dfe3e8}.ach.i{background:#1e4a35;color:#9ee6bf}
 .alog{margin-top:10px}
@@ -705,6 +731,7 @@ body.parout .layout{grid-template-columns:minmax(0,984px);justify-content:center
     <option value="kyivid">Спільний KyivID</option>
     <option value="kitsoft">osvita як клієнт Kitsoft ID</option>
   </select></label>
+  <button class="tab" id="varsBtn">Про варіанти</button>
   <button class="tab" id="resetBtn">Скинути</button>
   <button class="tab tourbtn" id="tourbtn">🧭 Путівник</button>
   <a class="tab" href="../" target="_blank" rel="noopener">Повний прототип ↗</a>
@@ -874,7 +901,7 @@ function wzFoot(canNext,nextT,act){
 function simpleList(rows){return `<div class="card list" style="margin-top:0">${rows.map(r=>`<div class="row" data-a="${r.a||'toast'}" ${r.v?`data-v="${r.v}"`:''} data-t="${r.tt||'У макеті не деталізовано'}">${r.dot?'<i class="dot"></i>':''}<div><h4>${r.t}</h4><div class="meta">${r.m.map(m=>`<span>${m[0]}${m[1]?`:<b>${m[1]}</b>`:''}</span>`).join('')}</div></div>${r.c||'<span></span>'}<span class="ar">${ic('arr')}</span></div>`).join('')}</div>`}
 function emptyCard(t,d,icn){return `<div class="card lead" style="align-items:center">${`<div class="ring" style="background:var(--blue-s);border-radius:50%;color:var(--blue)">${ic(icn)}</div>`}<div><h3 style="margin-top:0">${t}</h3><div class="m">${d}</div></div></div>`}
 function toast(t){const el=$('#toast');el.innerHTML=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2600)}
-function modal(h,wide){$('#mdl').className='mdl'+(wide?' wide':'');$('#mdl').innerHTML=`<button class="x" data-a="mclose">${ic('x')}</button>`+h;$('#ovl').hidden=false}
+function modal(h,wide){$('#mdl').className='mdl'+(wide?' '+(typeof wide==='string'?wide:'wide'):'');$('#mdl').innerHTML=`<button class="x" data-a="mclose">${ic('x')}</button>`+h;$('#ovl').hidden=false}
 function mclose(){$('#ovl').hidden=true;$('#mdl').innerHTML=''}
 
 /* ================= ДОДАТКОВІ ІКОНКИ ================= */
@@ -1653,6 +1680,49 @@ function kgOpen(){
   FR({url:U('sez','/embed'),st:'load'});
   runChain(VA()?hopsEmbedA():hopsEmbedB());
 }
+/* Опис обох варіантів авторизації (кнопка «Про варіанти», посилання на схемі й у путівнику, #vars) */
+function varsModal(){
+  const cur=S.auth.v,li=a=>a.map(x=>`<li>${x}</li>`).join('');
+  const card=(k,no,o)=>`<div class="vc${cur===k?' on':''}"><div class="vh"><span class="vno">${no}</span><b>${o.name}</b>${cur===k?'<span class="chip ok">зараз у макеті</span>':''}</div><p class="vsum">${o.sum}</p>
+    <h5>Як рамка входить</h5><ol>${li(o.steps)}</ol>
+    <h5>Прямий вхід на сайт СЕЗ ЗДО</h5><p class="s">${o.direct}</p>
+    <h5>Вихід з Порталу</h5><p class="s">${o.out}</p>
+    <h5>Що доробити</h5><ul>${li(o.todo)}</ul>
+    <div class="vpm"><div class="p"><b>Плюси</b>${o.plus}</div><div class="m"><b>Мінуси</b>${o.minus}</div></div>
+    ${cur===k?'':`<button class="btn sm sec" data-a="avar-pick" data-v="${k}">Перемкнути макет на цей варіант</button>`}</div>`;
+  modal(`<div class="vk">Наскрізний вхід Портал → СЕЗ ЗДО</div><h3>Два варіанти авторизації</h3>
+   <p>Мета: людина входить на Портал будь-яким способом (Дія, ID.GOV.UA, КЕП, BankID чи KyivID) і бачить заяву на садочок прямо в кабінеті Порталу, без другого входу. СЕЗ ЗДО вбудовано в кабінет рамкою (iframe), тому адреса в браузері весь час лишається на Порталі. Варіанти відрізняються тим, як рамка дізнається, хто користувач.</p>
+   <div class="vgrid">${card('kyivid','A',{name:'Спільний KyivID',
+     sum:'СЕЗ ЗДО лишає свій вхід через KyivID. Щоб пустити людину в рамку, Портал передає їй короткий токен від Kitsoft ID.',
+     steps:['Людина входить на Портал через Kitsoft ID будь-яким способом.',
+      'Відкриває «Садочок». Рамка СЕЗ ЗДО завантажується і повідомляє Порталу, що готова.',
+      'Портал бере в Kitsoft ID підписаний токен на 60 секунд (<code>/user/jwt</code>) і передає його в рамку через <code>postMessage</code>. В адресу й логи токен не потрапляє.',
+      'СЕЗ ЗДО перевіряє підпис, бере дані людини з Kitsoft ID (<code>/user/info</code>) і знаходить заяву за свідоцтвом про народження дитини і РНОКПП батька.'],
+     direct:'Як зараз: через KyivID.',
+     out:'Портал просить рамку закрити її сесію, Kitsoft ID видаляє всі токени людини. Сесію KyivID вихід з Порталу не закриває.',
+     todo:['<b>Kitsoft ID:</b> оновити прод, бо в ньому ще немає <code>/user/jwt</code>, і дати клієнту Порталу дозвіл <code>user_jwt</code>.',
+      '<b>СЕЗ ЗДО:</b> приймати токен через postMessage, перевіряти підпис, використовувати токен один раз і не зберігати.'],
+     plus:'Не залежить від того, скільки живе сесія Kitsoft ID. Прямий вхід у СЕЗ ЗДО не змінюється.',
+     minus:'Kitsoft ID і СЕЗ ЗДО мають спільний секретний ключ підпису (HS256). СЕЗ ЗДО отримує людей із двох джерел, Kitsoft ID і KyivID, і має зводити їх в один профіль.'})}
+    ${card('kitsoft','B',{name:'osvita як клієнт Kitsoft ID',
+     sum:'СЕЗ ЗДО стає ще одним клієнтом Kitsoft ID, так само як сам Портал.',
+     steps:['Людина входить на Портал через Kitsoft ID будь-яким способом. У Kitsoft ID з’являється її сесія.',
+      'Відкриває «Садочок». Рамка переходить у Kitsoft ID (<code>/authorise?client_id=osvita</code>). Адреса Порталу при цьому не змінюється.',
+      'Kitsoft ID бачить сесію і повертає рамку з кодом, без сторінки входу.',
+      'Сервер СЕЗ ЗДО міняє код на токен (<code>/oauth/token</code>), бере дані людини (<code>/user/info</code>) і знаходить заяву.'],
+     direct:'Кнопка «Увійти через Портал послуг» (Kitsoft ID) з будь-яким способом входу. KyivID лишається запасним.',
+     out:'Kitsoft ID видаляє всі токени людини, зокрема токен СЕЗ ЗДО. Перевіривши токен наступного разу, СЕЗ ЗДО закриває свою сесію.',
+     todo:['<b>Kitsoft ID:</b> зареєструвати клієнта osvita: адреса повернення, секрет, які дані людини потрібні.',
+      '<b>СЕЗ ЗДО:</b> вхід через Kitsoft ID (повернення з кодом, обмін на токен, <code>/user/info</code>) і регулярна перевірка токена.'],
+     plus:'Стандартний OAuth без спільних секретів. Один вхід усіма способами, і в рамці, і напряму. Вихід з Порталу закриває доступ і до СЕЗ ЗДО.',
+     minus:'Сесія Kitsoft ID живе 1 годину. Потім рамка натрапить на сторінку входу, а показувати її в рамці не можна. Потрібен запасний шлях, наприклад токен від Порталу, як у варіанті A.'})}</div>
+   <div class="vcom"><h5>Для обох варіантів</h5><ul>
+    <li><b>Дозволити рамку лише Порталу.</b> Зараз osvita не обмежує, хто її вбудовує, тож вставити її може будь-який сайт. Потрібен заголовок <code>Content-Security-Policy: frame-ancestors https://${DOM.portal}</code>.</li>
+    <li><b>Cookies у рамці працюють.</b> Портал, Kitsoft ID, KyivID і osvita розміщені на піддоменах kyivcity.gov.ua, тож для браузера це один сайт.</li>
+    <li><b>postMessage приймати лише від свого.</b> Портал і рамка перевіряють адресу відправника (origin) кожного повідомлення.</li>
+    <li><b>Сесія СЕЗ ЗДО в рамці живе лише в рамці.</b> Коли людина йде зі сторінки або виходить з Порталу, вона закривається.</li></ul></div>
+   <div class="acts" style="display:flex;flex-wrap:wrap"><button class="btn sm" data-a="avar-tour">Пройти сценарій «Садочок у кабінеті»</button></div>`,'xw');
+}
 function vKg(){
   const A=S.auth,F=FAMILY.daryna,fr=A.frame||{url:U('sez','/embed'),st:'load'};
   return ph('Садочок',{sm:1,crumb:[['Мої діти','kids'],['Садочок']]})+
@@ -1716,7 +1786,7 @@ function vGate(){
   const A=S.auth,busy=!!A.flow;
   return ph('Портал послуг')+`<div class="card lead" style="align-items:center;min-height:0">${busy?'<span class="spin" style="width:44px;height:44px;border-width:4px;margin:0"></span>':`<span class="kava" style="background:var(--blue-s);color:var(--blue)">${ic('user')}</span>`}
    <div style="flex:1;min-width:0"><div class="k">${ic('lock','s18')}${busy?'Вхід триває':'Ви не увійшли'}</div><h3>${busy?'Завершуємо вхід…':'Увійдіть, щоб побачити кабінет'}</h3><div class="m">${busy?(A.hop?A.hop.t:''):'Вхід на Портал іде через Kitsoft ID — сервіс входу Порталу'}</div>
-   ${busy?'':`<div class="acts"><button class="btn" data-a="plogin">Увійти</button><a class="lnk" data-a="url-sez">Сайт садочків (СЕЗ ЗДО)</a></div>`}</div></div>
+   ${busy?'':`<div class="acts"><button class="btn" data-a="plogin">Увійти</button></div>`}</div></div>
    <div class="info ok">${ic('info')}<div>${VA()
     ?'<b>Варіант «Спільний KyivID».</b> Входьте будь-яким способом: СЕЗ ЗДО відкриється рамкою прямо в кабінеті й отримає від Порталу короткий підписаний токен Kitsoft ID.'
     :'<b>Варіант «osvita як клієнт Kitsoft ID».</b> Входьте будь-яким способом: СЕЗ ЗДО відкриється рамкою прямо в кабінеті й увійде через той самий Kitsoft ID.'}</div></div>`;
@@ -1792,7 +1862,7 @@ function renderAuth(){
   const cap=h?`<span class="ach ${chCls(h)}">${CHL[chCls(h)]}</span><div><b>Крок ${f?f.i:''}.</b> ${h.t}${h.ch==='s'?' <span style="color:#9aa1ab">(браузер цього не бачить)</span>':h.ch==='p'?' <span style="color:#9aa1ab">(у браузері, між сторінкою Порталу і рамкою)</span>':''}</div>`
    :`<span class="ach i">${VA()?'Спільний KyivID':'Kitsoft ID'}</span><div>${VA()
      ?'Портал входить через Kitsoft ID. СЕЗ ЗДО відкривається рамкою в кабінеті Порталу і отримує від нього короткий підписаний токен Kitsoft ID (/user/jwt) через postMessage, тому наскрізно працює будь-який спосіб входу. Напряму СЕЗ ЗДО входить через KyivID.'
-     :'Портал і СЕЗ ЗДО входять через один сервіс — Kitsoft ID. СЕЗ ЗДО відкривається рамкою в кабінеті Порталу і сама входить через Kitsoft ID за наявною сесією, тому наскрізно працює будь-який спосіб входу.'}</div>`;
+     :'Портал і СЕЗ ЗДО входять через один сервіс — Kitsoft ID. СЕЗ ЗДО відкривається рамкою в кабінеті Порталу і сама входить через Kitsoft ID за наявною сесією, тому наскрізно працює будь-який спосіб входу.'} <button class="amore" data-a="avars">Як працюють обидва варіанти →</button></div>`;
   const log=`<div class="alog"><button data-a="alog">${A.logOpen?'▾':'▸'} Журнал авторизації (${A.log.length})</button>${A.logOpen?(A.log.length?`<ol>${A.log.map((x,i)=>`<li><span class="n">${i+1}</span><span class="ach ${chCls(x)}">${CHS[chCls(x)]}</span><div><span class="w">${SYS[SIX[x.from]][1]}${x.from!==x.to?' → '+SYS[SIX[x.to]][1]:''}</span> · ${x.t}</div>${x.tech?`<div class="tc">${x.tech}</div>`:''}</li>`).join('')}</ol>`:'<div class="aemp">Поки порожньо. Увійди на Портал — тут з’являться всі кроки.</div>'):''}</div>`;
   box.innerHTML=`<div class="asys">${cards}${con}</div><div class="acap">${cap}</div>${log}`;
   const ol=$('ol',box);if(ol)ol.scrollTop=ol.scrollHeight;
@@ -2069,10 +2139,14 @@ document.addEventListener('click',e=>{
    case'plogout':portalLogout();break;
    case'alog':S.auth.logOpen=!S.auth.logOpen;renderAuth();break;
    case'ascheme':S.auth.open=!S.auth.open;renderAuth();break;
+   case'avars':varsModal();break;
+   case'avar-pick':$('#authSel').value=d.v;$('#authSel').onchange({target:$('#authSel')});break;
+   case'avar-tour':mclose();tourStart('sez');break;
   }
 });
 $$('.mock [data-role]').forEach(b=>b.onclick=()=>setRole(b.dataset.role));
 $('#layerSel').onchange=e=>{S.layer=e.target.value==='1';if(!S.layer){S.role='par';if(KIDV.includes(S.v.par))S.v.par='svc';S.wz=null;S.cat='all'}render()};
+$('#varsBtn').onclick=varsModal;
 $('#resetBtn').onclick=()=>{clearTimeout(AUTH_T);const l=S.layer;S=S0();S.layer=l;mclose();render();toast('Демо скинуто')};
 $('#authSel').onchange=e=>{
   AUTHV=e.target.value;clearTimeout(AUTH_T);const l=S.layer;S=S0();S.layer=l;mclose();
@@ -2220,7 +2294,7 @@ function tourRender(){
   if(!TOUR.open){tourHL(null);return}
   $('#tour-pr').textContent=TOUR.done.length+' з '+FLOWS.length+' пройдено';
   const f=flowById(TOUR.flow);let h='';
-  if(!f){h='<p class="intro">Клікабельна копія кабінету «Мої послуги» з Figma і на ній — кабінет батька з розділом «Мої діти» та кабінет дитини з концепту «Мій Київ».<br><br>Обери сценарій. Путівник підсвічує, куди натиснути, і сам переходить далі. Кожен сценарій починається з чистого демо і з входу користувача.<br><br><b>Авторизація.</b> Перемикач «Авторизація» в темній панелі обирає варіант: «Спільний KyivID» або «osvita як клієнт Kitsoft ID». Перші три сценарії, про садочки (СЕЗ ЗДО), пройди в обох варіантах, щоб побачити різницю. Рядок адреси, схема систем і журнал зверху показують кожен перехід.</p><a class="doc" href="../concept.md" target="_blank" rel="noopener">📄 Концепт «Мій Київ»: повний документ<span>↗</span></a>'+
+  if(!f){h='<p class="intro">Клікабельна копія кабінету «Мої послуги» з Figma і на ній — кабінет батька з розділом «Мої діти» та кабінет дитини з концепту «Мій Київ».<br><br>Обери сценарій. Путівник підсвічує, куди натиснути, і сам переходить далі. Кожен сценарій починається з чистого демо і з входу користувача.<br><br><b>Авторизація.</b> Перемикач «Авторизація» в темній панелі обирає варіант: «Спільний KyivID» або «osvita як клієнт Kitsoft ID». Перші три сценарії, про садочки (СЕЗ ЗДО), пройди в обох варіантах, щоб побачити різницю. Рядок адреси, схема систем і журнал зверху показують кожен перехід.</p><button class="doc" data-tvars="1">🔐 Два варіанти авторизації: опис<span>→</span></button><a class="doc" href="../concept.md" target="_blank" rel="noopener">📄 Концепт «Мій Київ»: повний документ<span>↗</span></a>'+
     FLOWS.map((x,i)=>{const ok=TOUR.done.includes(x.id);return `<button class="fl${ok?' ok':''}" data-tflow="${x.id}"><span class="no">${ok?'✓':i+1}</span><span><span class="nm">${x.name}</span><span class="ds">${x.ds}</span></span><span class="rl">${x.min} хв</span></button>`}).join('')}
   else if(TOUR.step>=f.steps.length){const i=FLOWS.indexOf(f),nx=FLOWS[i+1];
     h=`<div class="kick">Сценарій ${i+1} з ${FLOWS.length}</div><h4>${f.name}</h4><div class="ok-msg" style="margin-top:0">Сценарій пройдено ✓</div><div class="ta">${nx?`<button class="tbn" data-tflow="${nx.id}">Далі: ${nx.name}</button>`:''}<button class="tbn g" data-tlist="1">Усі сценарії</button></div><div class="tlinks"><a href="../concept.md" target="_blank" rel="noopener">Концепт «Мій Київ» ↗</a></div>`}
@@ -2249,6 +2323,7 @@ document.addEventListener('click',e=>{let t;
   if(e.target.closest('[data-tnext]')){tourAdvance();return}
   if(e.target.closest('[data-trestart]')){tourStart(TOUR.flow);return}
   if(e.target.closest('[data-tdo]')){tourDo();return}
+  if(e.target.closest('[data-tvars]')){varsModal();return}
 });
 setInterval(tourTick,300);
 
@@ -2263,6 +2338,7 @@ setInterval(tourTick,300);
   const v=h.match(/v=(\w+)/);if(v)S.v[S.role]=v[1];
   render();
   const t=h.match(/tour=(\w+)/);if(t&&flowById(t[1]))tourStart(t[1]);else if(/tour/.test(h)){TOUR.open=true;tourRender()}else tourRender();
+  if(/[#&]vars(&|$)/.test(h))varsModal();
 })();
 </script>
 </body>
