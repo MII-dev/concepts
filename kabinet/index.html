@@ -654,6 +654,13 @@ body.flowing{overflow:hidden}
   .rc{flex-wrap:wrap}.rc>div{flex:1 1 calc(100% - 40px)}.rc>.chip{margin-left:32px}.facts{flex-direction:column-reverse}.facts .btn{width:100%;flex:none}.dhead h4{font-size:18px}.fqr{width:60px;height:60px}
 }
 
+.fmap{margin-top:20px;border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:#e9eef5;border:1px solid #d3dfee}
+.fmap svg{width:100%;height:100%;display:block}
+.fmap [data-a="enr-school"]{cursor:pointer}
+.fleg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:13.5px;color:var(--ink2)}
+.fleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.fleg i.t{border-radius:2px;border:1.5px dashed #1f9d63;background:rgba(31,157,99,.13)}
+
 /* шар «Figma як є»: усе з класом .vx — нові функції, у базовому шарі ховаємо */
 body.base .vx{display:none!important}
 
@@ -1326,12 +1333,13 @@ function fChild(k){
   const K=KIDS[k],iv=k==='ivan',err=s=>iv?`<a class="err-l" data-a="enr-err" data-s="${s}">${ic('flag','s16')}Тут помилка</a>`:`<a class="err-l" data-a="err-open" data-s="${k}">${ic('flag','s16')}Тут помилка</a>`;
   return `<div class="fcard"><div class="fct"><h1>Дані дитини</h1><span class="fsrc">${iv?'з СЕД ЗДО і ДРАЦС':'з ДРАЦС'}</span></div>${fRows([['ПІБ',K.full],['Дата народження',K.dob],['Свідоцтво',K.cert],...(iv?[['Заклад зараз','ЗДО № 45, група «Сонечко»']]:[])])}${err('child')}</div>
    <div class="fcard"><div class="fct"><h3>Адреса реєстрації дитини</h3><span class="fsrc">з РТГК</span></div>${fRows([['Адреса','м. Київ, вул. Академіка Шалімова, 7, кв. 34'],['Район','Печерський']])}${fInfo(iv?'За цією адресою визначаємо школу, закріплену за територією обслуговування.':'За цією адресою показуємо садки поруч.')}${err('addr')}</div>`}
+const fLeg=()=>`<div class="fleg"><span><i style="background:#1f9d63"></i>закріплена за адресою</span><span><i style="background:#7b5cf6"></i>є вільні місця</span><span><i style="background:#9aa3b1"></i>місць немає</span><span><i class="t"></i>територія обслуговування</span></div>`;
 function fSchool(){
   const e=FM().enr;
   if(e.sc==='A'){const s=school('s123');
-    return `<div class="fcard"><h1>Школа</h1><p class="fsub">Школу визначено за адресою реєстрації дитини, обирати її не треба.</p><div class="rc on static">${rb(1)}<div><b>${s.name}</b><small>${s.addr} · ${s.km} від дому · ${s.free}</small></div>${chp('ok','check','закріплена за адресою')}</div>${fInfo('Дітей з території обслуговування зараховують без конкурсу. Навчання — з 01.09.2027.')}
+    return `<div class="fcard"><h1>Школа</h1><p class="fsub">Школу визначено за адресою реєстрації дитини, обирати її не треба.</p><div class="fmap">${mapSvg2({sel:'s123',terr:true},true,'map-noop')}</div>${fLeg()}<div class="rc on static">${rb(1)}<div><b>${s.name}</b><small>${s.addr} · ${s.km} від дому · ${s.free}</small></div>${chp('ok','check','закріплена за адресою')}</div>${fInfo('Дітей з території обслуговування зараховують без конкурсу. Навчання — з 01.09.2027.')}
      <a class="err-l" data-a="enr-err" data-s="school">${ic('flag','s16')}Тут помилка</a><div style="margin-top:12px"><a class="flink" data-a="enr-alt">Хочу подати в іншу школу</a></div>${agree('Чи можна в заяві з пропозиції обрати іншу школу. За задачею W48 у сценарії А вибору немає; за флоу від 01.12 батьки можуть обрати іншу школу зі списку.')}</div>`}
-  return `<div class="fcard"><h1>Школа</h1><p class="fsub">Оберіть школу. До закріпленої за адресою зараховують без конкурсу, до інших — на вільні місця.</p><div class="rcs">${SCHOOLS.map(s=>`<button class="rc${e.school===s.id?' on':''}" data-a="enr-school" data-s="${s.id}" ${s.full?'disabled':''}>${rb(e.school===s.id)}<div><b>${s.name}</b><small>${s.addr} · ${s.km} · ${s.free}</small></div>${s.fixed?chp('ok','','закріплена за адресою'):''}</button>`).join('')}</div></div>`}
+  return `<div class="fcard"><h1>Школа</h1><p class="fsub">Оберіть школу на карті або в списку. До закріпленої за адресою зараховують без конкурсу, до інших — на вільні місця.</p><div class="fmap">${mapSvg2({sel:e.school,terr:true},true,'enr-school')}</div>${fLeg()}<div class="rcs">${SCHOOLS.map(s=>`<button class="rc${e.school===s.id?' on':''}" data-a="enr-school" data-s="${s.id}" ${s.full?'disabled':''}>${rb(e.school===s.id)}<div><b>${s.name}</b><small>${s.addr} · ${s.km} · ${s.free}</small></div>${s.fixed?chp('ok','','закріплена за адресою'):''}</button>`).join('')}</div></div>`}
 function fDocs(){
   const e=FM().enr,m=e.docs.med;
   return `<div class="fcard"><h1>Документи</h1>${e.edit?fInfo(`<b>Що просить школа:</b> ${e.fixNote}`,'warn'):''}
@@ -1399,15 +1407,16 @@ function renderFlow(){
 
 /* ---------- заклади на карті ---------- */
 const MXY={s123:[440,250],s5:[205,165],s87:[235,470],s34:[85,320],z45:[350,300],z172:[245,235],z8:[300,90],z230:[525,140],z12:[515,470]};
-const pinCol=(x,isS)=>isS?(x.fixed?'#1f9d63':'#7b5cf6'):'#2b66f6';
-function mapSvg2(m,isS){
+const pinCol=(x,isS)=>isS?(x.fixed?'#1f9d63':x.full?'#9aa3b1':'#7b5cf6'):'#2b66f6';
+/* act — дія по кліку на пін: map-sel на сторінці карти, enr-school у заяві */
+function mapSvg2(m,isS,act='map-sel'){
   const xs=[[0,143],[157,323],[337,463],[477,600]],ys=[[0,103],[117,253],[267,393],[407,560]];
   let blocks='';ys.forEach((Y,j)=>xs.forEach((X,i)=>{const park=(i===2&&j===1)||(i===0&&j===3);blocks+=`<rect x="${X[0]+10}" y="${Y[0]+10}" width="${X[1]-X[0]-20}" height="${Y[1]-Y[0]-20}" rx="8" fill="${park?'#d3e8d6':'#dbe3ee'}"/>`}));
   const roads=`<g stroke="#fff" fill="none"><path d="M0 110H600M0 260H600M0 400H600M150 0V560M330 0V560M470 0V560" stroke-width="14"/><path d="M0 525L600 55" stroke-width="10"/></g>`;
   const terr=isS&&m.terr?`<path d="M300 190L528 180L552 345L470 432L308 405Z" fill="rgba(31,157,99,.13)" stroke="#1f9d63" stroke-width="2.5" stroke-dasharray="8 7"/>`:'';
   const home=`<g transform="translate(392 345)"><rect x="-66" y="-18" width="132" height="36" rx="18" fill="#030616"/><g transform="translate(-55 -8.5) scale(.7)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${P.home}</g><text x="-32" y="5" font-size="14" font-family="Daikon,Arial" font-weight="600" fill="#fff">Ваша адреса</text></g>`;
   const pins=(isS?SCHOOLS:ZDO).map(x=>{const [px,py]=MXY[x.id],on=m.sel===x.id,col=pinCol(x,isS);
-    return `<g data-a="map-sel" data-s="${x.id}" transform="translate(${px} ${py}) scale(${on?1.25:1})"><path d="M0 0C-6-8-17-16-17-28A17 17 0 0 1 17-28C17-16 6-8 0 0Z" fill="${col}" stroke="#fff" stroke-width="2.5"/><g transform="translate(-9 -37) scale(.75)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${P[isS?'cap':'home']}</g>${on?`<g transform="translate(20 -46) scale(.8)"><rect width="${Math.round(x.name.length*8.2+22)}" height="32" rx="16" fill="#fff" stroke="#e1e7ef"/><text x="11" y="21" font-size="15" font-family="Daikon,Arial" font-weight="600" fill="#030616">${x.name}</text></g>`:''}</g>`}).join('');
+    return `<g data-a="${act}" data-s="${x.id}" transform="translate(${px} ${py}) scale(${on?1.25:1})"><path d="M0 0C-6-8-17-16-17-28A17 17 0 0 1 17-28C17-16 6-8 0 0Z" fill="${col}" stroke="#fff" stroke-width="2.5"/><g transform="translate(-9 -37) scale(.75)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${P[isS?'cap':'home']}</g>${on?`<g transform="translate(20 -46) scale(.8)"><rect width="${Math.round(x.name.length*8.2+22)}" height="32" rx="16" fill="#fff" stroke="#e1e7ef"/><text x="11" y="21" font-size="15" font-family="Daikon,Arial" font-weight="600" fill="#030616">${x.name}</text></g>`:''}</g>`}).join('');
   return `<svg viewBox="0 0 600 560" preserveAspectRatio="xMidYMid slice"><rect width="600" height="560" fill="#e9eef5"/>${blocks}${roads}${terr}${home}${pins}<text x="588" y="548" text-anchor="end" font-size="13" font-family="Daikon,Arial" fill="#8e95a0">Печерський район · схема</text></svg>`;
 }
 function vMap(){
@@ -1663,7 +1672,7 @@ const FLOWS=[
   {t:'Екран ознайомлення: скільки часу займе заява і які документи додадуться самі. Натисни <b>«Почати»</b>.',sel:'[data-a="fl-start"]',done:()=>fls()===0},
   {t:'Натисни <b>«Продовжити»</b>.',sel:'[data-a="fl-next"]',done:()=>fls()===1},
   {t:'Натисни <b>«Продовжити»</b>.',sel:'[data-a="fl-next"]',done:()=>fls()===2},
-  {t:'Школу батьки обирають самі. Обери <b>Гімназію № 5</b>.',sel:'[data-a="enr-school"][data-s="s5"]',done:()=>S.fam.enr.school==='s5'},
+  {t:'Школу батьки обирають самі — на карті або в списку. Обери <b>Гімназію № 5</b>.',sel:'.rc[data-a="enr-school"][data-s="s5"]',done:()=>S.fam.enr.school==='s5'},
   {t:'Натисни <b>«Продовжити»</b>.',sel:'[data-a="fl-next"]',done:()=>fls()===3},
   {t:'Додай медичну довідку 086/о.',sel:'[data-a="enr-upl"]',done:()=>S.fam.enr.docs.med},
   {t:'Натисни <b>«Продовжити»</b>.',sel:'[data-a="fl-next"]',done:()=>fls()===4},
@@ -1683,7 +1692,7 @@ const FLOWS=[
  {id:'g1y',name:'1 клас: відмова школи',ds:'Школа не закріплена за адресою → відмова → заява в іншу школу без повторних документів',min:1,start:()=>freshK('enroll','ivan',f=>{Object.assign(f.enr,{st:'rev',sc:'B',school:'s5',docs:{med:true},id:'ЗП-27-018342',d:TODAY,ev:[['ok','Заяву підписано і подано',TODAY+', 09:48 · Дія.Підпис'],['ok','Передано в школу','Гімназія № 5 · через ІКС «Освіта»'],['ok','Школа взяла заяву в роботу',TODAY+', 09:54']]})}),steps:[
   {t:'Заяву подано в Гімназію № 5, яка не закріплена за адресою. Натисни в демо-панелі <b>«Відмовлено»</b>.',sel:'[data-a="enr-rej"]',done:()=>S.fam.enr.st==='rej'},
   {t:'Батьки бачать причину. Натисни <b>«Подати в іншу школу»</b>.',sel:'[data-a="enr-again"]',done:()=>fls()===2},
-  {t:'Заява відкрилася одразу на кроці «Школа», документи збережено. Обери <b>Ліцей № 123</b>.',sel:'[data-a="enr-school"][data-s="s123"]',done:()=>S.fam.enr.school==='s123'},
+  {t:'Заява відкрилася одразу на кроці «Школа», документи збережено. Обери <b>Ліцей № 123</b>.',sel:'.rc[data-a="enr-school"][data-s="s123"]',done:()=>S.fam.enr.school==='s123'},
   {t:'Далі — ті самі кроки: документи вже додано, лишилось погодитись і підписати.',manual:1}
  ]},
  {id:'g1z',name:'1 клас: заяву вже подав другий з батьків',ds:'Що бачить батько, якщо мама вже подала заяву',min:1,start:()=>freshK('kid','ivan'),steps:[
