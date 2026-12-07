@@ -661,6 +661,26 @@ body.flowing{overflow:hidden}
 .fleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .fleg i.t{border-radius:2px;border:1.5px dashed #1f9d63;background:rgba(31,157,99,.13)}
 
+/* ===== садок: рамка (iFrame) СЕД ЗДО — у дизайні Порталу, без їхніх логотипів ===== */
+.ifr{position:relative;padding:26px 28px 28px}
+body.ifrshow .ifr{outline:2px dashed #b48cff;outline-offset:6px}
+.ifr-tag{display:none;position:absolute;top:-21px;left:22px;z-index:2;background:#7b2ff7;color:#fff;font:700 11px/1 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:6px 10px;border-radius:8px;white-space:nowrap}
+body.ifrshow .ifr-tag{display:block}
+.sz-wrap>.info.pur{margin-top:12px}
+.sz-load{display:flex;flex-direction:column;align-items:center;gap:10px;padding:56px 10px;color:var(--ink3);text-align:center}
+.sz-load b{color:var(--ink);font-size:18px;font-weight:600}
+.sz-load>.ic{color:var(--warn-i);width:32px;height:32px}
+.spin{width:34px;height:34px;border-radius:50%;border:3.5px solid var(--blue-l);border-top-color:var(--blue);animation:spn .8s linear infinite}
+@keyframes spn{to{transform:rotate(360deg)}}
+.sz-empty{text-align:center;padding:26px 10px 10px}
+.sz-empty .sq{margin:0 auto 14px;width:56px;height:56px}
+.sz-empty h3{font-size:22px;font-weight:600}
+.sz-empty p{color:var(--ink2);font-size:15.5px;margin:8px auto 18px;max-width:460px;line-height:1.45}
+.sz-st{margin-bottom:16px}
+.sz-t{font-size:23px;line-height:30px;font-weight:600;margin-bottom:6px}
+.sz-f{display:flex;justify-content:space-between;gap:12px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+@media(max-width:760px){.ifr{padding:20px 16px}}
+
 /* шар «Figma як є»: усе з класом .vx — нові функції, у базовому шарі ховаємо */
 body.base .vx{display:none!important}
 
@@ -704,6 +724,7 @@ body.base .vx{display:none!important}
   </select></label>
   <button class="tab" id="resetBtn">Скинути</button>
   <button class="tab vx" id="kcBtn" data-a="kc-push" title="Показати, як батьки отримують пропозицію в застосунку">📱 Київ Цифровий</button>
+  <button class="tab vx" id="ifrBtn" data-a="ifr-toggle" title="Показати або сховати межі рамки СЕД ЗДО (підказка прототипу)">▢ Межі iFrame</button>
   <button class="tab tourbtn" id="tourbtn">🧭 Путівник</button>
   <span class="hint">Копія кабінету з Figma · дані демонстраційні</span>
 </div>
@@ -927,7 +948,8 @@ function FAM0(){return{
   /* заява Івана до 1 класу: ready | sub | rev | fix | ok | rej; sc: A — з пропозиції, школа закріплена; B — школу обирають самі */
   enr:{st:'ready',sc:'A',school:'s123',via:null,docs:{med:false},other:false,edit:false,fixNote:'',id:'',d:'',ev:[],saved:null},
   fl:null,         /* відкрите подання заяви: {k:'enr'|'kq', st:'intro'|0..5|'done', cons:[...]} */
-  kq:null,         /* дані заяви «стати в чергу»: {sel, from, notif, saved} */
+  /* рамка СЕД ЗДО: вхід (none|loading|ok|err), екран (home|apply), крок і дані заявки, підтвердження скасування */
+  sez:{auth:'none',v:'home',step:0,w:null,conf:null},
   fee:{nov:false}, /* плата за садок за листопад */
   abs:[],absR:'Хвороба',feeM:'card',
   cert:null,certCons:false, /* довідка про щеплення Марії: null | sent | ok */
@@ -941,7 +963,7 @@ function FAM0(){return{
 }}
 
 function S0(){return{
-  layer:true,v:'svc',sub:null,
+  layer:true,v:'svc',sub:null,ifr:true,
   tab:'act',stF:'all',more:false,cat:'all',
   fam:FAM0(),
   notes:[
@@ -1039,6 +1061,7 @@ const VIEWS={svc:vSvc,
 let lastKey='';
 function render(){
   document.body.classList.toggle('base',!S.layer);
+  document.body.classList.toggle('ifrshow',!!S.ifr);const ib=$('#ifrBtn');if(ib)ib.classList.toggle('on',!!S.ifr);
   $('#layerSel').value=S.layer?'1':'0';
   $('#uAva').textContent=USER.ava;$('#uName').textContent=USER.name;
   renderSide();
@@ -1173,7 +1196,7 @@ function vKid(k){
   if(!KIDS[k])k=S.sub='maria';
   const K=KIDS[k];
   const head=`<div class="card khead">${kava(k,'lg')}<div><h2>${K.full}</h2><div class="m">${K.dob} · ${K.age} · свідоцтво ${K.cert}</div><div class="kchips">${chp('ok','check','Підтверджено за ДРАЦС',0)}${chp('b','idc','Дитина з багатодітної сім’ї',0)}</div></div><button class="btn ghost sm" data-a="err-open" data-s="${k}">${ic('flag','s20')}Тут помилка</button></div>`;
-  const cards=k==='maria'?[cSchool(),cVacc(),cApps(k)]:k==='ivan'?[cZdo('ivan'),cFee(),cGrade1(),cApps(k)]:[FM().q.st==='enr'?cZdo('sofia'):cQueue(),cApps(k)];
+  const cards=k==='maria'?[cSchool(),cVacc(),cApps(k)]:k==='ivan'?[cZdo('ivan'),cFee(),cGrade1(),cApps(k)]:[cSez(),cApps(k)];
   return ph(K.first,{sm:1,crumb:[['Послуги для дітей','kids'],[K.first]]})+head+`<div class="kgrid2">${cards.join('')}</div>`;
 }
 function cSchool(){
@@ -1217,21 +1240,51 @@ function cGrade1(){
   const c=ENR[e.st];
   return `<div class="card ksec full">${ksec('cap','Запис до 1 класу',e.other?'':chp(c[0],c[1],c[2],0))}${b}${srcl('ІКС «Освіта»','статуси заяви приходять зі школи')}</div>`;
 }
-function cQueue(){
-  const q=FM().q;
-  if(q.st==='none')return `<div class="card ksec full">${ksec('home','Садок')}<div class="req">${ic('info')}<div><b>Софія не стоїть у черзі в садок</b><small>Станьте в чергу онлайн: адреса і пільга багатодітної сім’ї підставляться самі</small></div>${FM().kq&&FM().kq.saved!=null?`<button class="btn sm" data-a="kq-resume">Продовжити заяву</button>`:`<button class="btn sm" data-a="kq-start">Стати в чергу</button>`}</div>${srcl('СЕД ЗДО','дитину в черзі не знайдено')}</div>`;
+/* ---------- садок: рамка (iFrame) СЕД ЗДО ----------
+   Вимога (07.12.2026): розділ садка — це СЕД ЗДО в iFrame, без їхнього логотипа й інших ознак;
+   свій інтерфейс СЕД ЗДО максимально підганяє під дизайн Порталу. Вхід наскрізний:
+   користувач уже увійшов на Портал, і рамка входить у СЕД ЗДО через Kitsoft ID без пароля.
+   У рамці — заявка, черга, направлення і подання нової заявки.
+   Пунктир і мітка «iFrame» — лише підказка прототипу (кнопка «Межі iFrame» у темній панелі). */
+const SZ_STEPS=['Дитина і заявник','Садки','Дата і пільга','Перевірка і підпис'];
+function cSez(){
+  const fam=S.fam,z=fam.sez,q=fam.q;
+  if(z.auth==='none'){z.auth='loading';setTimeout(()=>{if(S.fam===fam&&z.auth==='loading'){z.auth='ok';render()}},700)}
+  const inner=z.auth==='err'?`<div class="sz-load">${ic('alert')}<b>Не вдалося відкрити розділ</b><span>Спробуйте ще раз за хвилину.</span><button class="btn sm" data-a="sz-retry">Спробувати ще раз</button></div>`
+   :z.auth!=='ok'?`<div class="sz-load"><span class="spin"></span><span>Завантаження…</span></div>`
+   :z.v==='apply'?szApply():szHome();
+  const dm=z.auth!=='ok'||z.v==='apply'?'':demo([...(q.st==='queue'?[['q-ref','Звільнилось місце в ЗДО № 45']]:q.st==='acc'?[['q-enr','Садок зарахував Софію']]:[]),['sz-err','Вхід у рамку не вдався']],'Демо · що робить система садків');
+  return `<div class="full sz-wrap"><div class="card ifr"><span class="ifr-tag">iFrame · СЕД ЗДО · вхід через Kitsoft ID, без пароля</span>${inner}</div>${dm}
+   ${agree('З СЕД ЗДО: висота рамки під вміст (postMessage), щоб не було двох прокруток; події з рамки в Портал — нова заявка, направлення, зарахування — для сповіщень, «Потребує уваги» і «Моїх послуг»; чим підписують заявку в рамці; що бачить користувач, якщо вхід у рамку не вдався.')}</div>`;
+}
+function szHome(){
+  const z=FM().sez,q=FM().q;
+  if(q.st==='none')return `<div class="sz-empty"><span class="sq">${ic('home')}</span><h3>Софія ще не стоїть у черзі в садок</h3><p>Подайте заявку: оберіть до трьох садків поруч з домом. Дані дитини і пільга підставляться самі.</p><button class="btn" data-a="sz-apply">Подати заявку</button></div>`;
+  if(q.st==='enr')return `${ksec('home','Садок',chp('ok','checkc','Зараховано',0))}${fgr([['Заклад','ЗДО № 45'],['Група','«Ромашка», ясельна'],['Вихователька','Мельник Оксана Іванівна'],['Телефон','+380 63 202 11 09'],['Адреса','вул. Бастіонна, 3'],['Ходить з','01.12.2026']])}`;
   let top='';
-  if(q.st==='ref')top=`<div class="req warn">${ic('bell')}<div><b>Надано направлення в ЗДО № 45</b><small>Відповісти до 17.11.2026, інакше місце перейде наступній дитині</small></div><button class="btn sm" data-a="ref-open">Відповісти</button></div>`;
-  if(q.st==='acc')top=`<div class="info ok">${ic('checkc')}<div><b>Ви прийняли направлення в ЗДО № 45.</b> Принесіть у садок до 24.11.2026 медичну довідку 086/о і карту щеплень 063/о. Садок зарахує Софію в групу «Ромашка».</div></div>${demo([['q-enr','Садок зарахував Софію']])}`;
-  if(q.st==='dec')top=`<div class="info">${ic('info')}<div><b>Ви відмовилися від направлення в ЗДО № 45.</b> Софія лишається в черзі в інших обраних садках.</div></div>${agree('Що відбувається з чергою після відмови від направлення: дитина лишається в черзі в усіх садках чи лише в інших. Правила уточнюємо з СЕД ЗДО.')}`;
-  const rows=q.items.map((it,i)=>{const z=zdo(it[0]),isRef=(q.st==='ref'||q.st==='acc')&&it[0]==='z45',isDec=q.st==='dec'&&it[0]==='z45';
-    return `<div><span class="pr">${i+1}</span><div><b>${z.name}</b><small>${z.addr} · ${z.km}</small></div><div class="qv">${isRef?chp('pur','bell','направлення'):isDec?chp('g','x','відмова'):`<b>${ord(it[1])} місце</b><small>${it[2]}</small>`}</div></div>`}).join('');
-  return `<div class="card ksec full">${ksec('clock','Черга в садок',q.st==='queue'?chp('y','clock','У черзі · '+ord(bestPos())+' місце',0):'')}${top}
-   <div style="margin-top:${top?20:0}px">${fgr([['Заява','№ '+q.no],['Подано',q.d],['Бажана дата початку',q.from],['Пільга','дитина з багатодітної сім’ї']])}</div>
-   <div class="sub2">Обрані садки за пріоритетом</div><div class="lrows">${rows}</div>
-   ${srcl('СЕД ЗДО','позиція оновлюється щодня')}
-   ${q.st==='queue'||q.st==='dec'?`<div class="acts" style="gap:24px"><button class="btn ghost sm" data-a="toast" data-t="Зміна садків без втрати дати постановки в чергу — у макеті не деталізовано">Змінити садки</button><a class="lnk sm" data-a="q-leave">Вийти з черги</a></div>`:''}
-   ${q.st==='queue'?demo([['q-ref','Звільнилось місце в ЗДО № 45']]):''}</div>`;
+  if(q.st==='ref')top=`<div class="req warn">${ic('bell')}<div><b>Надано направлення в ЗДО № 45</b><small>Група «Ромашка», ясельна · початок відвідування 01.12.2026 · відповісти до 17.11.2026. Якщо не відповісти вчасно, місце перейде наступній дитині.</small></div></div><div class="acts" style="gap:12px;margin:14px 0 4px"><button class="btn sm" data-a="sz-acc">Прийняти направлення</button><button class="btn ghost sm" data-a="sz-dec">Відмовитися</button></div>`;
+  if(q.st==='acc')top=`<div class="info ok">${ic('checkc')}<div><b>Ви прийняли направлення в ЗДО № 45.</b> Принесіть у садок до 24.11.2026 медичну довідку 086/о і карту щеплень 063/о. Садок зарахує Софію в групу «Ромашка».</div></div>`;
+  if(q.st==='dec')top=`<div class="info">${ic('info')}<div><b>Ви відмовилися від направлення в ЗДО № 45.</b> Софія лишається в черзі в інших обраних садках.</div></div>`;
+  const rows=q.items.map((it,i)=>{const s=zdo(it[0]),isRef=(q.st==='ref'||q.st==='acc')&&it[0]==='z45',isDec=q.st==='dec'&&it[0]==='z45';
+    return `<div><span class="pr">${i+1}</span><div><b>${s.name}</b><small>${s.addr} · ${s.km}</small></div><div class="qv">${isRef?chp('pur','bell','направлення'):isDec?chp('g','x','відмова'):`<b>${ord(it[1])} місце</b><small>${it[2]}</small>`}</div></div>`}).join('');
+  const bottom=z.conf==='leave'
+   ?`<div class="req bad" style="margin-top:18px">${ic('alert')}<div><b>Скасувати заявку № ${q.no}?</b><small>Заявку буде скасовано в усіх обраних садках. Дата постановки в чергу (${q.d}) не збережеться.</small></div></div><div class="acts" style="gap:12px;margin-top:12px"><button class="btn dang sm" data-a="sz-leave-yes">Так, скасувати</button><button class="btn ghost sm" data-a="sz-leave-no">Ні</button></div>`
+   :(q.st==='queue'||q.st==='dec')?`<div class="acts" style="gap:24px"><button class="btn ghost sm" data-a="toast" data-t="Зміна садків без втрати дати постановки в чергу — у макеті не деталізовано">Змінити садки</button><a class="lnk sm" data-a="sz-leave">Скасувати заявку</a></div>`:'';
+  return `${ksec('clock','Заявка в садок',q.st==='queue'?chp('y','clock','У черзі · '+ord(bestPos())+' місце',0):'')}${top}
+   <div style="margin-top:${top?18:0}px">${fgr([['Заявка','№ '+q.no],['Подано',q.d],['Бажана дата початку',q.from],['Пільга','дитина з багатодітної сім’ї']])}</div>
+   <div class="sub2">Обрані садки за пріоритетом</div><div class="lrows">${rows}</div>${bottom}`;
+}
+function szApply(){
+  const z=FM().sez,w=z.w,st=z.step,K=KIDS.sofia,n=SZ_STEPS.length;
+  const can=st===1?w.sel.length>0:st===3?w.cons.every(Boolean):true;
+  let b='';
+  if(st===0)b=`<div class="frows">${[['Дитина',K.full],['Дата народження',K.dob],['Свідоцтво',K.cert],['Адреса реєстрації','м. Київ, вул. Академіка Шалімова, 7, кв. 34'],['Заявник',USER.full+', батько']].map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>${fInfo('Дані підставлено автоматично після входу через Портал. Змінити їх у заявці не можна.')}`;
+  if(st===1)b=`<p class="fsub">Оберіть до трьох садків поруч з адресою реєстрації. Порядок вибору — це пріоритет.</p><div class="rcs">${ZDO.map(s=>{const i=w.sel.indexOf(s.id);return `<button class="rc${i>=0?' on':''}" data-a="sz-pick" data-s="${s.id}">${i>=0?`<span class="prb">${i+1}</span>`:cbx(0)}<div><b>${s.name}</b><small>${s.addr} · ${s.km} · ${s.places} місць · у черзі ${s.queue}${s.incl?' · є інклюзивні групи':''}</small></div></button>`}).join('')}</div>`;
+  if(st===2)b=`<div class="fdt" style="margin-top:4px">Бажана дата початку відвідування <i>*</i></div><div class="rcs" style="margin-top:0">${[['01.12.2026','якнайшвидше — щойно звільниться місце'],['01.09.2027','з нового навчального року']].map(d=>`<button class="rc${w.from===d[0]?' on':''}" data-a="sz-from" data-s="${d[0]}">${rb(w.from===d[0])}<div><b>${d[0]}</b><small>${d[1]}</small></div></button>`).join('')}</div><div class="fdt">Пільга</div>${fInfo('<b>Пільгу підставлено автоматично:</b> дитина з багатодітної сім’ї. Документ завантажувати не треба.','ok')}`;
+  if(st===3)b=`<div class="kv"><div>Дитина</div><div>${K.full}</div><div>Садки за пріоритетом</div><div>${w.sel.map((id,i)=>`${i+1}. ${zdo(id).name}`).join('<br>')}</div><div>Початок відвідування</div><div>${w.from}</div><div>Пільга</div><div>дитина з багатодітної сім’ї</div></div><div class="rcs">${[['Підтверджую достовірність поданих даних','Ст. 358 КК України.'],['Даю згоду на обробку персональних даних — моїх і дитини','']].map((c,i)=>`<button class="rc${w.cons[i]?' on':''}" data-a="sz-cons" data-s="${i}">${cbx(w.cons[i])}<div><b>${c[0]}</b>${c[1]?`<small>${c[1]}</small>`:''}</div></button>`).join('')}</div>`;
+  return `<div class="sz-st"><div class="fpt"><b>Крок ${st+1} / ${n}</b><span>${SZ_STEPS[st]}</span></div><div class="fbar"><i style="width:${((st+1)/n*100).toFixed(1)}%"></i></div></div>
+   <h3 class="sz-t">${['Перевірте дані дитини і заявника','Оберіть садки','Дата початку і пільга','Перевірте і підпишіть заявку'][st]}</h3>${b}
+   <div class="sz-f"><button class="btn ghost sm" data-a="sz-back">Назад</button><button class="btn sm" data-a="${st===3?'sz-sign':'sz-next'}" ${can?'':'disabled'}>${st===3?ic('sign','s20')+'Підписати через Дію':'Продовжити'}</button></div>`;
 }
 function kidApps(k){
   const f=FM(),L=[];
@@ -1292,26 +1345,19 @@ const FLOWDEF={
   cons:[['Підтверджую достовірність поданих даних і документів','Позначте, якщо всі документи та інформація, подані вами, є правдивими та достовірними. Ст. 358 КК України.'],
         ['Даю згоду на збір та обробку персональних даних — моїх і дитини',''],
         ['Ознайомлений з Порядком зарахування до закладів загальної середньої освіти','Наказ МОН від 16.04.2018 № 367.']]},
- kq:{title:'Постановка дитини в чергу до закладу дошкільної освіти',time:'~ 5 хвилин',kid:'sofia',no:'2026-1187',
-  steps:['Дані заявника','Дані дитини','Садки','Дата і пільга','Згода та підтвердження','Перевірка даних'],
-  auto:['Свідоцтво про народження дитини','Відомості про місце реєстрації дитини','Посвідчення багатодітної сім’ї — для пільги в черзі'],own:[],
-  cons:[['Підтверджую достовірність поданих даних','Позначте, якщо вся інформація, подана вами, є правдивою та достовірною. Ст. 358 КК України.'],
-        ['Даю згоду на збір та обробку персональних даних — моїх і дитини',''],
-        ['Ознайомлений з порядком комплектування закладів дошкільної освіти','Як формується черга, як видають направлення і скільки часу є на відповідь.']]}
+
 };
-function openFlow(k,st){FM().fl={k,st,intro:st==='intro'||(k==='enr'&&FM().enr.sc==='B')||k==='kq',cons:[0,0,0]};mclose();S.chat=false;S.dd=null;render()}
+function openFlow(k,st){FM().fl={k,st,intro:st==='intro'||(k==='enr'&&FM().enr.sc==='B'),cons:[0,0,0]};mclose();S.chat=false;S.dd=null;render()}
 function closeFlow(){FM().fl=null;render()}
 /* чернетки кабінету батька для сторінки «Чернетки» */
 function kidDrafts(){
   if(!S.layer)return[];const f=FM(),L=[],pen='<span class="chip g">'+ic('pen')+'Чернетка</span>';
   if(f.enr.st==='ready'&&!f.enr.other&&f.enr.saved!=null)L.push({t:'Запис дитини до 1 класу · Іван',m:[['Крок',`${f.enr.saved+1} з 6`],['Змінено',TODAY]],c:pen,a:'go-enroll',vx:1});
-  if(f.q.st==='none'&&f.kq&&f.kq.saved!=null)L.push({t:'Постановка в чергу до садка · Софія',m:[['Крок',`${f.kq.saved+1} з 6`],['Змінено',TODAY]],c:pen,a:'kq-resume',vx:1});
   return L;
 }
 const flCan=()=>{const f=FM(),fl=f.fl,st=fl.st;
   if(st===4)return fl.cons.every(Boolean);
   if(fl.k==='enr'){if(st===2)return !!f.enr.school;if(st===3)return f.enr.docs.med}
-  if(fl.k==='kq'&&st===2)return f.kq.sel.length>0;
   return true};
 const fRows=rows=>`<div class="frows">${rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>`;
 const fInfo=(t,c='')=>`<div class="finfo ${c}">${ic(c==='warn'?'alert':c==='ok'?'checkc':'info','s20')}<div>${t}</div></div>`;
@@ -1349,15 +1395,6 @@ function fDocs(){
      :`<button class="dz" data-a="enr-upl">${ic('upl')}<b>Перетягніть сюди файли або <u>завантажте їх зі свого носія</u></b><small>до 3.0 MB<br>JPG зображення, PNG зображення, PDF документ</small></button>`}
    ${fInfo('Довідку видає сімейний лікар або педіатр після медогляду перед школою.')}
    ${agree('Чи можемо отримати довідку 086/о з ЕСОЗ, щоб батькам не завантажувати її самим.')}</div>`}
-function fKgs(){
-  const w=FM().kq;
-  return `<div class="fcard"><h1>Садки</h1><p class="fsub">Оберіть до трьох садків поруч з адресою реєстрації. Порядок вибору — це пріоритет.</p><div class="rcs">${ZDO.map(z=>{const i=w.sel.indexOf(z.id);return `<button class="rc${i>=0?' on':''}" data-a="kq-pick" data-s="${z.id}">${i>=0?`<span class="prb">${i+1}</span>`:cbx(0)}<div><b>${z.name}</b><small>${z.addr} · ${z.km} · ${z.places} місць · у черзі ${z.queue}${z.incl?' · є інклюзивні групи':''}</small></div></button>`}).join('')}</div>
-   ${agree('Скільки садків можна обрати і як пріоритет впливає на направлення — правила черги уточнюємо з СЕД ЗДО.')}</div>`}
-function fDate(){
-  const w=FM().kq;
-  return `<div class="fcard"><h1>Дата і пільга</h1><div class="fdt">Бажана дата початку відвідування <i>*</i></div><div class="rcs" style="margin-top:0">${[['01.12.2026','якнайшвидше — щойно звільниться місце'],['01.09.2027','з нового навчального року']].map(d=>`<button class="rc${w.from===d[0]?' on':''}" data-a="kq-from" data-s="${d[0]}">${rb(w.from===d[0])}<div><b>${d[0]}</b><small>${d[1]}</small></div></button>`).join('')}</div>
-   <div class="fdt">Пільга</div>${fInfo('<b>Пільгу підставлено автоматично:</b> дитина з багатодітної сім’ї — з вашого профілю. Документ завантажувати не треба.','ok')}
-   <div class="rcs"><button class="rc${w.notif?' on':''}" data-a="kq-notif">${cbx(w.notif)}<div><b>Сповіщати, коли змінюється місце в черзі</b></div></button></div></div>`}
 function fCons(){
   const fl=FM().fl,D=FLOWDEF[fl.k];
   return `<div class="fcard"><h2 class="fh2">Згода, підтвердження достовірності та обізнаності про відповідальність</h2><p class="fsub">Щоб сформувати заяву, підтвердьте кожен пункт.</p><div class="rcs">${D.cons.map((c,i)=>`<button class="rc fchk${fl.cons[i]?' on':''}" data-a="fl-cons" data-s="${i}">${cbx(fl.cons[i])}<div><b>${c[0]}</b>${c[1]?`<small>${c[1]}</small>`:''}</div></button>`).join('')}</div></div>`}
@@ -1396,7 +1433,7 @@ function renderFlow(){
   else if(st==='done')body=fDone();
   else{
     const isE=fl.k==='enr';
-    body=st===0?fApplicant():st===1?fChild(D.kid):st===2?(isE?fSchool():fKgs()):st===3?(isE?fDocs():fDate()):st===4?fCons():fReview();
+    body=st===0?fApplicant():st===1?fChild(D.kid):st===2?fSchool():st===3?fDocs():st===4?fCons():fReview();
     if(st<5)body=`<div class="fcol">${st===0&&isE&&FM().enr.via==='kc'?fInfo('Ви погодилися на пропозицію в «Київ Цифровому». <b>Заяву заповнено автоматично:</b> перевірте дані, додайте довідку 086/о і підпишіть.','ok'):''}${body}</div>`;
     const last=st===n-1;
     pan=`<button class="btn ghost" data-a="fl-back">Назад</button><button class="btn" data-a="${last?'fl-sign':'fl-next'}" ${flCan()?'':'disabled'}>${last?'Підписати та надіслати':'Продовжити'}</button>`;
@@ -1487,11 +1524,6 @@ function feeModal(){
    <label class="fl" style="margin-top:16px">Спосіб оплати</label><div class="segs" style="margin-top:0">${[['card','Картка •••• 4521'],['apple','Apple Pay'],['google','Google Pay']].map(x=>`<button class="${m===x[0]?'on':''}" data-a="fee-m" data-s="${x[0]}">${x[1]}</button>`).join('')}</div>
    <div class="acts"><button class="btn" data-a="fee-pay">Оплатити 780 ₴</button></div>`);
 }
-function refModal(){
-  modal(`<h3>Направлення в ЗДО № 45</h3><div class="kv" style="margin-top:14px"><div>Дитина</div><div>${KIDS.sofia.full}</div><div>Садок</div><div>ЗДО № 45, вул. Бастіонна, 3</div><div>Група</div><div>«Ромашка», ясельна</div><div>Початок відвідування</div><div>01.12.2026</div><div>Відповісти до</div><div>17.11.2026</div></div>
-   <p>Якщо відмовитесь або не відповісте вчасно, місце перейде наступній дитині в черзі.</p>
-   <div class="acts"><button class="btn" data-a="ref-yes">Прийняти направлення</button><button class="btn ghost" data-a="ref-no">Відмовитися</button></div>`);
-}
 function studyModal(){
   modal(`<h3>Довідка з місця навчання</h3><div class="dblock"><div class="dblock-h">${ic('file','s20')}<b>Довідка № 123/2026-418</b></div><p>Видана <b>${KIDS.maria.full}</b>, ${KIDS.maria.dob} р. н., у тому, що вона навчається у 3-Б класі Ліцею № 123 м. Києва у 2026/2027 навчальному році.</p><p class="note-s" style="margin-top:4px">Сформовано з ІКС «Освіта» · QR-код для перевірки</p></div>
    <div class="acts"><button class="btn" data-a="toast" data-t="Демо: PDF завантажено">${ic('dl','s20')}Завантажити PDF</button></div>`);
@@ -1514,7 +1546,7 @@ const KACT={
      e.st='sub';e.id=FLOWDEF.enr.no;e.d=TODAY;e.ev=[['ok','Заяву підписано і подано',TODAY+', '+clock()+' · Дія.Підпис'],['ok','Передано в школу',sc.name+' · через ІКС «Освіта»']];note(`Заяву до 1 класу подано: ${sc.name}`,['enroll','ivan'])}
    else{const w=f.kq,POS={z45:58,z172:112,z8:44,z230:31,z12:69};f.q={st:'queue',no:FLOWDEF.kq.no,d:TODAY,from:w.from,items:w.sel.map(id=>[id,POS[id],'нова заява'])};note('Софію поставлено в чергу в садок',['kid','sofia'])}
    fl.st='done';render();toast('Підписано через Дія.Підпис')},
- 'fl-home':()=>{const f=FM();if(f.fl&&f.fl.k==='kq')f.kq=null;f.fl=null;go('svc')},
+ 'fl-home':()=>{FM().fl=null;go('svc')},
  'go-map':()=>{mclose();go('map')},
  'kid-sofia':()=>go('kid','sofia'),
  'addkid':()=>modal(`<h3>Додати дитину</h3><p>Дитину додають за свідоцтвом про народження. Зв’язок «батько — дитина» підтверджується автоматично, а садок чи школу кабінет знаходить сам.</p><div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">${[['Через Дію','свідоцтво про народження з Дії'],['Знайти в реєстрі','актові записи ДРАЦС, де ви записані батьком чи матір’ю'],['Вручну','з фото свідоцтва, перевіряє модератор']].map(o=>`<button class="opt" data-a="toast" data-t="Додавання дитини в макеті не деталізовано"><span class="oi">${ic('plus')}</span><span><b>${o[0]}</b><small>${o[1]}</small></span></button>`).join('')}</div>`),
@@ -1547,17 +1579,25 @@ const KACT={
  'svc-apply':()=>{const f=FM(),e=f.enr;mclose();if(e.other||e.st!=='ready'){go('enroll','ivan');toast('Заяву на Івана вже подано — ось її статус');return}Object.assign(e,{sc:'B',school:null,via:'svc',saved:null});openFlow('enr','intro')},
  /* садок: черга і направлення */
  'q-ref':()=>{FM().q.st='ref';note('Софії надано направлення в ЗДО № 45. Відповісти до 17.11.2026',['kid','sofia']);render();toast('Надійшло направлення в ЗДО № 45')},
- 'ref-open':()=>refModal(),
- 'ref-yes':()=>{FM().q.st='acc';kapp('sofia',['Направлення в ЗДО № 45',TODAY,'ok','Прийнято']);mclose();go('kid','sofia');toast('Направлення прийнято. Садок чекає документи до 24.11')},
- 'ref-no':()=>{FM().q.st='dec';kapp('sofia',['Направлення в ЗДО № 45',TODAY,'g','Відмова']);mclose();go('kid','sofia');toast('Ви відмовилися від направлення')},
+ 'ref-open':()=>{mclose();go('kid','sofia')},
  'q-enr':()=>{FM().q.st='enr';note('Софію зараховано в ЗДО № 45, група «Ромашка»',['kid','sofia']);render();toast('Софію зараховано в ЗДО № 45')},
- 'q-leave':()=>modal(`<h3>Вийти з черги?</h3><p>Заяву № ${FM().q.no} буде скасовано в усіх обраних садках. Дата постановки в чергу (${FM().q.d}) не збережеться: якщо станете в чергу знову, це буде нова заява.</p><div class="acts"><button class="btn dang" data-a="q-leave-yes">Вийти з черги</button><button class="btn ghost" data-a="mclose">Скасувати</button></div>`),
- 'q-leave-yes':()=>{const f=FM();kapp('sofia',['Вихід з черги в садок · № '+f.q.no,TODAY,'g','Заяву скасовано']);f.q={st:'none'};mclose();render();toast('Заяву в черзі скасовано')},
- 'kq-start':()=>{FM().kq={sel:[],from:'01.12.2026',notif:true,saved:null};openFlow('kq','intro')},
- 'kq-resume':()=>{const w=FM().kq;mclose();if(!w){KACT['kq-start']();return}openFlow('kq',w.saved!=null?w.saved:'intro')},
- 'kq-pick':d=>{const w=FM().kq,i=w.sel.indexOf(d.s);if(i>=0)w.sel.splice(i,1);else if(w.sel.length>=3){toast('Можна обрати до трьох садків');return}else w.sel.push(d.s);render()},
- 'kq-from':d=>{FM().kq.from=d.s;render()},
- 'kq-notif':()=>{const w=FM().kq;w.notif=!w.notif;render()},
+ /* рамка СЕД ЗДО */
+ 'ifr-toggle':()=>{S.ifr=!S.ifr;render()},
+ 'sz-acc':()=>{FM().q.st='acc';kapp('sofia',['Направлення в ЗДО № 45',TODAY,'ok','Прийнято']);render();toast('Направлення прийнято. Садок чекає документи до 24.11')},
+ 'sz-dec':()=>{FM().q.st='dec';kapp('sofia',['Направлення в ЗДО № 45',TODAY,'g','Відмова']);render();toast('Ви відмовилися від направлення')},
+ 'sz-leave':()=>{FM().sez.conf='leave';render()},
+ 'sz-leave-no':()=>{FM().sez.conf=null;render()},
+ 'sz-leave-yes':()=>{const f=FM();kapp('sofia',['Вихід з черги в садок · № '+f.q.no,TODAY,'g','Заявку скасовано']);f.q={st:'none'};f.sez.conf=null;render();toast('Заявку в черзі скасовано')},
+ 'kq-start':()=>{const z=FM().sez;Object.assign(z,{v:'apply',step:0,w:{sel:[],from:'01.12.2026',cons:[0,0]},conf:null});mclose();if(S.v==='kid'&&S.sub==='sofia')render();else go('kid','sofia')},
+ 'sz-apply':()=>KACT['kq-start'](),
+ 'sz-next':()=>{FM().sez.step++;render()},
+ 'sz-back':()=>{const z=FM().sez;if(z.step===0){z.v='home';z.w=null}else z.step--;render()},
+ 'sz-pick':d=>{const w=FM().sez.w,i=w.sel.indexOf(d.s);if(i>=0)w.sel.splice(i,1);else if(w.sel.length>=3){toast('Можна обрати до трьох садків');return}else w.sel.push(d.s);render()},
+ 'sz-from':d=>{FM().sez.w.from=d.s;render()},
+ 'sz-cons':d=>{const c=FM().sez.w.cons;c[+d.s]=c[+d.s]?0:1;render()},
+ 'sz-sign':()=>{const f=FM(),w=f.sez.w,POS={z45:58,z172:112,z8:44,z230:31,z12:69};f.q={st:'queue',no:'2026-1187',d:TODAY,from:w.from,items:w.sel.map(id=>[id,POS[id],'нова заявка'])};Object.assign(f.sez,{v:'home',w:null});note('Софію поставлено в чергу в садок',['kid','sofia']);render();toast('Заявку зареєстровано: № 2026-1187')},
+ 'sz-err':()=>{FM().sez.auth='err';render()},
+ 'sz-retry':()=>{FM().sez.auth='none';render()},
  /* садок щодня */
  'abs-open':()=>absModal(),
  'abs-r':d=>{FM().absR=d.s;absModal()},
@@ -1700,27 +1740,23 @@ const FLOWS=[
   {t:'Відкрий заяву.',sel:'[data-a="go-enroll"]',done:()=>S.v==='enroll'},
   {t:'Батько бачить, хто і коли подав заяву, і її статус. Подати ще одну не можна: одна дитина — одна заява на рік.',manual:1}
  ]},
- {id:'kgq',name:'Садок: черга і направлення',ds:'Місце в черзі → направлення → прийняти → садок зарахував',min:2,start:()=>freshK('kids'),steps:[
+ {id:'kgq',name:'Садок: черга і направлення в рамці СЕД ЗДО',ds:'Рамка без окремого входу → направлення → прийняти → садок зарахував',min:2,start:()=>freshK('kids'),steps:[
   {t:'Відкрий картку <b>Софії</b>.',sel:'.kcard[data-s="sofia"]',done:()=>S.v==='kid'&&S.sub==='sofia'},
-  {t:'Заява в черзі, обрані садки і місце в кожному. Натисни в демо-панелі <b>«Звільнилось місце в ЗДО № 45»</b>.',sel:'[data-a="q-ref"]',done:()=>S.fam.q.st==='ref'},
-  {t:'Прийшло направлення зі строком відповіді. Натисни <b>«Відповісти»</b>.',sel:'[data-a="ref-open"]',done:()=>inMdl('ref-yes')},
-  {t:'Натисни <b>«Прийняти направлення»</b>.',sel:'#mdl [data-a="ref-yes"]',done:()=>S.fam.q.st==='acc'},
-  {t:'Видно, які документи принести і до якого числа. Натисни <b>«Садок зарахував Софію»</b>.',sel:'[data-a="q-enr"]',done:()=>S.fam.q.st==='enr'},
-  {t:'Тепер на картці Софії — садок, група і вихователька.',manual:1}
+  {t:'Розділ садка — це СЕД ЗДО в рамці iFrame: вхід наскрізний, без пароля і без їхнього логотипа, у дизайні Порталу. Пунктир — лише підказка прототипу, її вимикає кнопка «Межі iFrame». Натисни в демо-панелі <b>«Звільнилось місце в ЗДО № 45»</b>.',sel:'[data-a="q-ref"]',done:()=>S.fam.q.st==='ref'},
+  {t:'Направлення приходить у рамку зі строком відповіді. Натисни <b>«Прийняти направлення»</b>.',sel:'[data-a="sz-acc"]',done:()=>S.fam.q.st==='acc'},
+  {t:'У рамці видно, які документи принести і до якого числа. Натисни <b>«Садок зарахував Софію»</b>.',sel:'[data-a="q-enr"]',done:()=>S.fam.q.st==='enr'},
+  {t:'Тепер у рамці — садок, група і вихователька.',manual:1}
  ]},
- {id:'kgjoin',name:'Садок: стати в чергу',ds:'Подання заяви за макетом Figma: садки за пріоритетом, пільга з профілю, підпис',min:3,start:()=>freshK('kid','sofia',f=>{f.q={st:'none'}}),steps:[
-  {t:'Софія ще не стоїть у черзі. Натисни <b>«Стати в чергу»</b>.',sel:'[data-a="kq-start"]',done:()=>fls()==='intro'},
-  {t:'Ознайомлення: усі документи підтягнуться самі. Натисни <b>«Почати»</b>.',sel:'[data-a="fl-start"]',done:()=>fls()===0},
-  {t:'Натисни <b>«Продовжити»</b>.',sel:'[data-a="fl-next"]',done:()=>fls()===1},
-  {t:'Натисни <b>«Продовжити»</b>.',sel:'[data-a="fl-next"]',done:()=>fls()===2},
-  {t:'Обери до трьох садків, порядок вибору — це пріоритет. Обери <b>ЗДО № 45</b>.',sel:'[data-a="kq-pick"][data-s="z45"]',done:()=>S.fam.kq&&S.fam.kq.sel.includes('z45')},
-  {t:'Додай <b>ЗДО № 8</b>.',sel:'[data-a="kq-pick"][data-s="z8"]',done:()=>S.fam.kq&&S.fam.kq.sel.includes('z8')},
-  {t:'Натисни <b>«Продовжити»</b>.',sel:'[data-a="fl-next"]',done:()=>fls()===3},
-  {t:'Пільгу підставлено з профілю. Натисни <b>«Продовжити»</b>.',sel:'[data-a="fl-next"]',done:()=>fls()===4},
-  {t:'Познач усі три пункти згоди.',sel:'.fchk:not(.on)',done:()=>S.fam.fl&&S.fam.fl.cons.every(Boolean)},
-  {t:'Натисни <b>«Продовжити»</b>.',sel:'[data-a="fl-next"]',done:()=>fls()===5},
-  {t:'Натисни <b>«Підписати та надіслати»</b>.',sel:'[data-a="fl-sign"]',done:()=>fls()==='done'},
-  {t:'Натисни <b>«Перейти до моїх послуг»</b>.',sel:'[data-a="fl-home"]',done:()=>!S.fam.fl&&S.v==='svc'}
+ {id:'kgjoin',name:'Садок: подати заявку в рамці СЕД ЗДО',ds:'Наскрізний вхід → заявка в інтерфейсі СЕД ЗДО, підігнаному під Портал',min:2,start:()=>freshK('kid','sofia',f=>{f.q={st:'none'}}),steps:[
+  {t:'Софія не стоїть у черзі. Усе під карткою дитини — рамка СЕД ЗДО. Натисни <b>«Подати заявку»</b>.',sel:'[data-a="sz-apply"]',done:()=>S.fam.sez.v==='apply'},
+  {t:'Дані дитини й заявника підставлено після входу через Портал. Натисни <b>«Продовжити»</b>.',sel:'[data-a="sz-next"]',done:()=>S.fam.sez.step===1},
+  {t:'Обери до трьох садків, порядок вибору — це пріоритет. Обери <b>ЗДО № 45</b>.',sel:'[data-a="sz-pick"][data-s="z45"]',done:()=>S.fam.sez.w&&S.fam.sez.w.sel.includes('z45')},
+  {t:'Додай <b>ЗДО № 8</b>.',sel:'[data-a="sz-pick"][data-s="z8"]',done:()=>S.fam.sez.w&&S.fam.sez.w.sel.includes('z8')},
+  {t:'Натисни <b>«Продовжити»</b>.',sel:'[data-a="sz-next"]',done:()=>S.fam.sez.step===2},
+  {t:'Пільгу підставлено автоматично. Натисни <b>«Продовжити»</b>.',sel:'[data-a="sz-next"]',done:()=>S.fam.sez.step===3},
+  {t:'Познач обидва пункти.',sel:'[data-a="sz-cons"]:not(.on)',done:()=>S.fam.sez.w&&S.fam.sez.w.cons.every(Boolean)},
+  {t:'Натисни <b>«Підписати через Дію»</b>.',sel:'[data-a="sz-sign"]',done:()=>S.fam.q.st==='queue'},
+  {t:'Заявку зареєстровано: у рамці видно місце в кожному садку. Портал отримує подію від СЕД ЗДО і показує заявку в «Мої послуги».',manual:1}
  ]},
  {id:'kgday',name:'Садок щодня: відсутність і плата',ds:'Повідомити, що дитина не прийде; оплатити батьківську плату',min:1,start:()=>freshK('kid','ivan'),steps:[
   {t:'Іван ходить у ЗДО № 45. Захворів? Натисни <b>«Повідомити, що не прийде»</b>.',sel:'[data-a="abs-open"]',done:()=>inMdl('abs-send')},
