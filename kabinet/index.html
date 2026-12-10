@@ -681,6 +681,42 @@ body.ifrshow .ifr-tag{display:block}
 .sz-f{display:flex;justify-content:space-between;gap:12px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
 @media(max-width:760px){.ifr{padding:20px 16px}}
 
+/* ===== садок щодня: день дитини, харчування, оплата ===== */
+.zhead{display:flex;gap:18px;align-items:center;padding:22px 26px}
+.zhead>div{flex:1;min-width:0}
+.zhead h3{font-size:21px;line-height:28px;font-weight:600}
+.zhead .m{color:var(--ink3);font-size:15px;margin-top:2px}
+.ztabs{margin-top:20px}
+.zdates{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.zdates button,.zdays button{height:38px;padding:0 16px;border-radius:19px;border:1px solid var(--line2);background:#fff;font-size:15px}
+.zdates button.on,.zdays button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.zdays{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
+.zdays button small{opacity:.7;margin-left:4px}
+.zt>div{display:grid;grid-template-columns:58px 40px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.zt>div:first-child{border-top:0}
+.zt time{font-weight:600;font-variant-numeric:tabular-nums;font-size:15.5px}
+.zt .vsq{width:40px;height:40px}
+.zt b{display:block;font-weight:600;font-size:16px;line-height:22px}
+.zt small{display:block;color:var(--ink3);font-size:14px;margin-top:2px;line-height:1.4}
+.zph{width:112px;height:84px;border-radius:12px;overflow:hidden;display:block;box-shadow:0 1px 4px rgba(3,6,22,.12);position:relative}
+.zph svg{width:100%;height:100%;display:block}
+.zph:hover{box-shadow:0 0 0 3px var(--blue-l)}
+.zph i{position:absolute;right:6px;bottom:6px;background:rgba(3,6,22,.6);color:#fff;font-style:normal;font-size:11px;border-radius:6px;padding:1px 6px}
+.znote{display:flex;gap:12px;background:#fff8e6;border-radius:16px;padding:14px 16px;margin-top:16px;font-size:15px;line-height:1.45}
+.znote .ic{color:var(--warn-i);flex:none}
+.zbig{border-radius:16px;overflow:hidden;margin-top:14px}
+.zbig svg{width:100%;display:block}
+.zmeal{margin-top:18px}
+.zmeal h4{font-size:15px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.02em;margin-bottom:4px}
+.zmeal .lrows>div{padding:10px 0}
+.zmeal s{color:var(--ink3);font-size:13.5px;margin-left:6px}
+.zal{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.zsum>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15.5px}
+.zsum>div:first-child{border-top:0}
+.zsum>div.t{font-weight:600;font-size:17px}
+.zsum b,.zsum>div>span:last-child{white-space:nowrap}
+@media(max-width:760px){.ztabs{flex-wrap:wrap}.ztabs .seg{max-width:100%;overflow-x:auto}.ztabs .seg button{padding:0 12px;font-size:15px}.zt>div{grid-template-columns:48px minmax(0,1fr);row-gap:8px}.zt .vsq{display:none}.zt .zph{grid-column:2}.zhead{flex-wrap:wrap}.zhead>div{flex:1 1 calc(100% - 70px)}.zhead>.chip{margin-left:66px}}
+
 /* шар «Figma як є»: усе з класом .vx — нові функції, у базовому шарі ховаємо */
 body.base .vx{display:none!important}
 
@@ -917,7 +953,7 @@ const SVC=[
 const fmt=(n,d=0)=>n.toLocaleString('uk-UA',{minimumFractionDigits:d,maximumFractionDigits:d});
 const USER={ava:'РК',name:'Роман К.',full:'Калинець Роман Васильович'};
 /* Сторінки, які існують лише в шарі «нові функції» (у шарі «як у Figma» туди не перейти) */
-const VXV=['kid','enroll','map'];
+const VXV=['kid','enroll','map','zdo'];
 
 /* ================= КАБІНЕТ БАТЬКА: ДАНІ ================= */
 /* Родина і заклади — як у презентації «Кабінет батька — для ДОН». Усі дані вигадані */
@@ -950,6 +986,8 @@ function FAM0(){return{
   fl:null,         /* відкрите подання заяви: {k:'enr'|'kq', st:'intro'|0..5|'done', cons:[...]} */
   /* рамка СЕД ЗДО: вхід (none|loading|ok|err), екран (home|apply), крок і дані заявки, підтвердження скасування */
   sez:{auth:'none',v:'home',step:0,w:null,conf:null},
+  zdo:{tab:'day',date:0,fd:1},  /* сторінка «Садок» для дитини, що ходить у ЗДО: вкладка, день журналу, день меню */
+  diet:{t:'std',req:null},dietSel:null,dietDoc:false,autopay:false,
   kgPre:false,     /* Портал підготував заявку в садок («пора в садок») і передав її в СЕД ЗДО через API */
   fee:{nov:false}, /* плата за садок за листопад */
   abs:[],absR:'Хвороба',feeM:'card',
@@ -969,6 +1007,7 @@ function S0(){return{
   fam:FAM0(),
   notes:[
     {t:'Іван іде до школи у 2027 році: заяву до 1 класу вже заповнено, перевірте її',d:'10.11.2026, 08:15',u:1,go:['enroll','ivan'],vx:1},
+    {t:'Вихователька додала 4 фото з дня Івана в садку',d:'10.11.2026, 16:20',u:1,go:['zdo','ivan'],vx:1},
     {t:'Ліцей № 123 просить довідку про щеплення Марії',d:'09.11.2026',u:1,go:['kid','maria'],vx:1},
     {t:'Батьківська плата за садок Івана за листопад: 780 ₴',d:'01.11.2026',u:1,go:['kid','ivan'],vx:1},
     {t:'Заяву «Психологічна підтримка Захисникам і Захисницям» подано',d:'12.06.2026',u:1},
@@ -995,7 +1034,7 @@ const MENU=()=>[['Кабінет',[['svc','doc','Мої послуги'],['draft
           ['Мої розділи',[['events','cal','Обрані заходи'],['spec','users','Мої фахівці'],['kids','kid','Послуги для дітей',0,0,'нове'],['biz','brief','Мій бізнес']]],
           ['Акаунт',[['prof','user','Мій профіль'],['notif','bell','Мої сповіщення',unread()]]]];
 /* дочірні сторінки підсвічують батьківський пункт меню: {деталь:'пункт'} */
-const PARENT={kid:'kids',enroll:'kids',map:'kids'};
+const PARENT={kid:'kids',enroll:'kids',map:'kids',zdo:'kids'};
 function renderSide(){
   const v=PARENT[S.v]||S.v;let h='';
   MENU().forEach(([cap,items])=>{h+=`<div class="scap">${cap}</div>`;items.forEach(([k,i,t,c,vx,nw])=>{h+=`<button class="sit${v===k?' on':''}${vx?' vx':''}" data-a="go" data-v="${k}">${ic(i)}<span>${t}</span>${c?`<span class="cnt">${c}</span>`:''}${nw?`<span class="new vx">${nw}</span>`:''}</button>`})});
@@ -1058,7 +1097,7 @@ const PAGES={
 /* ================= РЕНДЕР ================= */
 /* нові сторінки: VIEWS.назва = функція, що повертає HTML */
 const VIEWS={svc:vSvc,
- kids:()=>S.layer?vKids():PAGES.kids(),kid:()=>vKid(S.sub),enroll:()=>vEnroll(),map:()=>vMap()};
+ kids:()=>S.layer?vKids():PAGES.kids(),kid:()=>vKid(S.sub),enroll:()=>vEnroll(),map:()=>vMap(),zdo:()=>vZdo()};
 let lastKey='';
 function render(){
   document.body.classList.toggle('base',!S.layer);
@@ -1188,7 +1227,7 @@ function vKids(){
   const A=attItems();
   const att=A.length?A.map(a=>`<div class="att-it"><span class="sq">${ic(a[0])}</span><div><b>${a[1]}</b><small>${a[2]}</small></div><button class="btn sm" data-a="${a[4]}">${a[3]}</button></div>`).join('')
    :`<div class="att-it"><span class="sq ok">${ic('check')}</span><div><b>Усе під контролем</b><small>Зараз від вас нічого не потрібно</small></div></div>`;
-  const SV=[['kid-sofia','home','Черга в садок','Заява, обрані садки, місце в черзі, направлення'],['go-enroll','cap','Запис до 1 класу','Заява вже заповнена — лишається додати довідку й підписати'],['go-map','map','Заклади на карті','Садки й школи поруч, територія обслуговування'],['cert-open','syr','Довідка про щеплення в школу','Онлайн, без візиту до поліклініки'],['abs-open','cal','Дитина не прийде в садок','Садок дізнається одразу'],['study','file','Довідка з місця навчання','PDF з QR-кодом, одразу']];
+  const SV=[['kid-sofia','home','Черга в садок','Заява, обрані садки, місце в черзі, направлення'],['go-enroll','cap','Запис до 1 класу','Заява вже заповнена — лишається додати довідку й підписати'],['go-map','map','Заклади на карті','Садки й школи поруч, територія обслуговування'],['cert-open','syr','Довідка про щеплення в школу','Онлайн, без візиту до поліклініки'],['zdo-day','img','День у садку','Заняття, фото і що дитина їла — щодня'],['zdo-food','food','Харчування в садку','Меню на тиждень, тип харчування, оплата'],['abs-open','cal','Дитина не прийде в садок','Садок дізнається одразу'],['study','file','Довідка з місця навчання','PDF з QR-кодом, одразу']];
   return ph('Послуги для дітей')+
   `<div class="card att">${ksec('bell','Потребує уваги',A.length?`<span class="cnt2">${A.length}</span>`:'')}${att}</div>
   <h2 class="h2">Мої діти</h2><p class="sub">Кабінет батька: ваші діти і все, що місто для них робить. Садок і школу знаходимо самі.</p>
@@ -1224,11 +1263,12 @@ function cZdo(k){
    :[['Заклад','ЗДО № 45'],['Група','«Ромашка», ясельна'],['Вихователька','Мельник Оксана Іванівна'],['Телефон','+380 63 202 11 09'],['Адреса','вул. Бастіонна, 3'],['Ходить з','01.12.2026']];
   return `<div class="card ksec${iv?'':' full'}">${ksec('home','Садок',iv?'':chp('ok','checkc','Зараховано',0))}${fgr(R)}
    ${abs.length?`<div class="info" style="margin-top:18px">${ic('cal')}<div><b>Садок знає про відсутність:</b> ${abs.map(a=>a.when+', '+a.why.toLowerCase()).join('; ')}</div></div>`:''}
-   ${srcl()}${iv?`<div class="acts"><button class="btn sec sm" data-a="abs-open">${ic('cal','s20')}Повідомити, що не прийде</button></div>`:''}</div>`;
+   ${iv?`<div class="info" style="margin-top:18px">${ic('img')}<div><b>Сьогодні в садку:</b> прийшов о 07:55, малював осінні листочки, на обід з’їв половину тефтелів. 4 нові фото.</div></div>`:''}
+   ${srcl()}${iv?`<div class="acts" style="gap:12px"><button class="btn sm" data-a="zdo-day">${ic('img','s20')}День у садку</button><button class="btn sec sm" data-a="zdo-food">${ic('food','s20')}Меню</button></div><div class="acts" style="margin-top:14px"><a class="lnk sm" data-a="abs-open">Повідомити, що не прийде</a></div>`:''}</div>`;
 }
 function cFee(){
   const p=FM().fee.nov;
-  return `<div class="card ksec">${ksec('card','Батьківська плата')}
+  return `<div class="card ksec">${ksec('card','Батьківська плата')}<p class="note-s" style="margin:-10px 0 14px">за харчування в садку · <a class="flink" data-a="zdo-pay">усі деталі</a></p>
    <div class="feeh"><div><span class="lbl">Листопад 2026</span><div class="money">780 ₴</div></div>${p?chp('ok','check','Сплачено '+TODAY.slice(0,5),0):chp('y','clock','Сплатити до 15.11',0)}</div>
    ${p?'':`<div class="acts" style="margin-top:4px"><button class="btn sm" data-a="fee-open">Оплатити</button></div>`}
    <div class="lrows" style="margin-top:10px"><div><div><b>Знижка 50% — багатодітна сім’я</b><small>Суму нараховано вже зі знижкою</small></div>${chp('b','','діє до 31.12.2026')}</div><div><div><b>Жовтень 2026</b><small>780 ₴</small></div><span class="mut">сплачено 02.10</span></div><div><div><b>Вересень 2026</b><small>780 ₴</small></div><span class="mut">сплачено 02.09</span></div></div>
@@ -1320,6 +1360,115 @@ function kidApps(k){
 function cApps(k){
   const L=kidApps(k);
   return `<div class="card ksec full">${ksec('doc','Заяви і звернення')}${L.length?`<div class="lrows">${L.map(x=>`<div${x[4]?` class="lnkrow" data-a="${x[4]}"`:''}><div><b>${x[0]}</b><small>${x[1]}</small></div>${chp(x[2],'',x[3])}</div>`).join('')}</div>`:'<p class="note-s" style="margin-top:0">Тут з’являться заяви і звернення, які ви подаєте через кабінет.</p>'}</div>`;
+}
+
+/* ---------- садок щодня: «День у садку», «Харчування», «Оплата» (дитина, що вже ходить у ЗДО) ----------
+   Для батька це один Портал: жодних назв систем-джерел. Дані демонстраційні, фото — ілюстрації без облич. */
+Object.assign(P,{
+ food:'<path d="M5 3v7a2 2 0 002 2h0a2 2 0 002-2V3M7 12v9M17 3c-1.8 0-3 2-3 5s1.2 4 3 4v9"/>',
+ img:'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8.5 8.5"/>',
+ moon:'<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',
+ door2:'<path d="M14 4h5v16h-5M9.5 8l4 4-4 4M13.5 12H4"/>'
+});
+/* ілюстрації замість фото: без облич дітей */
+function zPhoto(k){
+  const g={
+   leaves:`<rect width="160" height="120" fill="#fff6e3"/><rect x="14" y="12" width="132" height="96" rx="4" fill="#fff" stroke="#ecdcbc"/><path d="M50 72c-14-6-18-24-6-34 6 10 18 14 20 28-4 6-8 8-14 6z" fill="#f08a24"/><path d="M50 72l8 18" stroke="#a0581b" stroke-width="2"/><path d="M96 60c-4-16 8-30 24-28-2 14-10 26-24 28z" fill="#e2483d"/><path d="M96 60l-6 22" stroke="#8a2b22" stroke-width="2"/><path d="M74 46c-2-12 6-20 16-20 0 10-6 18-16 20z" fill="#f4c430"/><circle cx="122" cy="88" r="5" fill="#2b66f6" opacity=".5"/><circle cx="34" cy="94" r="4" fill="#1f9d63" opacity=".5"/>`,
+   play:`<rect width="160" height="120" fill="#dff0ff"/><rect y="86" width="160" height="34" fill="#cfe8c3"/><circle cx="130" cy="24" r="12" fill="#ffd34d"/><path d="M40 86V40h8v46" fill="none" stroke="#2b66f6" stroke-width="4"/><path d="M48 44l44 42" stroke="#e5487a" stroke-width="8" stroke-linecap="round"/><path d="M36 40h16" stroke="#2b66f6" stroke-width="4"/><path d="M118 86V58" stroke="#7a5230" stroke-width="5"/><circle cx="118" cy="52" r="16" fill="#58b368"/><circle cx="70" cy="96" r="4" fill="#a0581b"/><circle cx="82" cy="100" r="3.5" fill="#a0581b"/>`,
+   music:`<rect width="160" height="120" fill="#f3ecff"/><g transform="rotate(-6 80 70)">${['#e2483d','#f08a24','#f4c430','#58b368','#2b66f6','#7b5cf6'].map((c,i)=>`<rect x="${26+i*19}" y="${46+i*3}" width="14" height="${50-i*6}" rx="3" fill="${c}"/>`).join('')}</g><path d="M30 30l34 22M120 26l-30 26" stroke="#7a5230" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="30" r="5" fill="#e5487a"/><circle cx="120" cy="26" r="5" fill="#e5487a"/>`,
+   blocks:`<rect width="160" height="120" fill="#eaf3ff"/><rect y="98" width="160" height="22" fill="#d6e2f2"/><rect x="56" y="76" width="22" height="22" fill="#e2483d"/><rect x="80" y="76" width="22" height="22" fill="#2b66f6"/><rect x="68" y="54" width="22" height="22" fill="#f4c430"/><rect x="68" y="32" width="22" height="22" fill="#58b368"/><path d="M68 32l11-16 11 16z" fill="#f08a24"/><rect x="112" y="84" width="14" height="14" fill="#7b5cf6"/><rect x="24" y="86" width="20" height="12" rx="2" fill="#e5487a"/>`,
+   paint:`<rect width="160" height="120" fill="#fff6e3"/><rect x="14" y="12" width="132" height="96" rx="4" fill="#fff" stroke="#ecdcbc"/><circle cx="62" cy="50" r="18" fill="#ffd34d"/><path d="M62 24v-8M62 84v-8M36 50h-8M96 50h-8" stroke="#ffd34d" stroke-width="4" stroke-linecap="round"/><path d="M24 96c20-14 40-14 56 0s36 14 56 0" stroke="#58b368" stroke-width="6" fill="none"/><path d="M110 40l6-8 6 8-6 8z" fill="#2b66f6"/>`,
+   ball:`<rect width="160" height="120" fill="#e6f4ea"/><rect y="88" width="160" height="32" fill="#bfe0c5"/><circle cx="80" cy="70" r="22" fill="#fff" stroke="#e2483d" stroke-width="3"/><path d="M58 70h44M80 48v44" stroke="#e2483d" stroke-width="3"/><path d="M20 88V60h20v28M120 88V54h22v34" fill="none" stroke="#7a5230" stroke-width="3"/>`
+  }[k]||'';
+  return `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice">${g}</svg>`;
+}
+/* журнал дня: [час, іконка, подія, опис, фото] */
+const ZDAYS=[
+ {lbl:'Сьогодні',d:'вівторок, 10.11',items:[
+  ['07:55','door2','Прийшов у садок','Відмітила вихователька Бондар І. М.'],
+  ['08:30','food','Сніданок','Омлет, хліб з маслом, какао — з’їв усе'],
+  ['09:20','pen','Заняття «Малювання: осінні листочки»','Малювали гуашшю кленові листки','leaves'],
+  ['10:15','home','Прогулянка','Збирали каштани на майданчику','play'],
+  ['11:30','users','Заняття «Музика»','Вчили пісню «Осінь у гості»','music'],
+  ['12:15','food','Обід','Суп курячий, рибні тефтелі з рисом — з’їв половину тефтелів'],
+  ['13:00','moon','Сон','13:00–15:00, спав добре'],
+  ['15:30','food','Полуденок','Булочка, молоко — з’їв усе'],
+  ['16:00','check','Заняття «Конструктор»','Будували вежу з кубиків','blocks']],
+  note:'Іван сьогодні допомагав прибирати іграшки і першим вивчив слова пісні. — Ірина Миколаївна'},
+ {lbl:'Понеділок',d:'09.11',items:[
+  ['08:05','door2','Прийшов у садок','Відмітила вихователька Бондар І. М.'],
+  ['08:30','food','Сніданок','Каша гречана, хліб з маслом, чай — з’їв усе'],
+  ['09:20','pen','Заняття «Сонечко і хмаринки»','Малювали пальчиками','paint'],
+  ['10:15','home','Прогулянка','Грали в м’яч','ball'],
+  ['12:15','food','Обід','Борщ, котлета з пюре — з’їв усе'],
+  ['13:00','moon','Сон','13:00–15:00'],
+  ['15:30','food','Полуденок','Сирна запіканка, кефір — кефір не допив']],
+  note:''},
+ {lbl:'П’ятниця',d:'06.11',items:[
+  ['08:10','door2','Прийшов у садок','Відмітила вихователька Бондар І. М.'],
+  ['08:30','food','Сніданок','Каша манна, какао — з’їв усе'],
+  ['10:00','users','Свято «Осінній ярмарок»','Діти співали й частували батьків','music'],
+  ['12:15','food','Обід','Суп овочевий, риба з картоплею — з’їв усе'],
+  ['13:00','moon','Сон','13:00–15:00']],
+  note:'Дякуємо батькам за смаколики на ярмарок!'}
+];
+/* меню на тиждень: [страва, вага, алергени, заміна без молока, заміна без глютену] */
+const ZMENU=[
+ {d:'Пн',dt:'09.11',m:{'Сніданок':[['Каша гречана молочна','180 г',['молоко'],'Каша гречана на воді з олією'],['Хліб пшеничний з маслом','40/5 г',['глютен','молоко'],'Хліб пшеничний з олією','Хлібці рисові'],['Чай з лимоном','180 мл',[]]],'Другий сніданок':[['Яблуко','100 г',[]]],'Обід':[['Борщ зі сметаною','200 г',['молоко'],'Борщ без сметани'],['Котлета куряча парова','70 г',['глютен','яйця'],null,'Курка тушкована без панірування'],['Пюре картопляне','130 г',['молоко'],'Пюре на овочевому відварі'],['Компот із сухофруктів','180 мл',[]]],'Полуденок':[['Сирна запіканка','120 г',['молоко','яйця','глютен'],'Рисова запіканка з яблуком','Сирники без борошна'],['Кефір','180 мл',['молоко'],'Компот з яблук']]}},
+ {d:'Вт',dt:'10.11',m:{'Сніданок':[['Омлет натуральний','100 г',['яйця','молоко'],'Омлет на воді'],['Хліб пшеничний з маслом','40/5 г',['глютен','молоко'],'Хліб пшеничний з олією','Хлібці рисові'],['Какао з молоком','180 мл',['молоко'],'Чай з медом']],'Другий сніданок':[['Банан','100 г',[]]],'Обід':[['Суп курячий з вермішеллю','200 г',['глютен'],null,'Суп курячий з рисом'],['Тефтелі рибні','70 г',['риба','яйця','глютен'],null,'Риба запечена'],['Рис відварний','120 г',[]],['Сік яблучний','180 мл',[]]],'Полуденок':[['Булочка домашня','60 г',['глютен','молоко','яйця'],'Печене яблуко','Печене яблуко'],['Молоко','180 мл',['молоко'],'Узвар']]}},
+ {d:'Ср',dt:'11.11',m:{'Сніданок':[['Каша вівсяна молочна','180 г',['молоко','глютен'],'Каша вівсяна на воді','Каша кукурудзяна молочна'],['Сир твердий','15 г',['молоко'],'Огірок свіжий'],['Чай','180 мл',[]]],'Другий сніданок':[['Груша','100 г',[]]],'Обід':[['Суп гороховий','200 г',[]],['Гуляш з яловичини','70 г',[]],['Каша перлова','120 г',['глютен'],null,'Каша гречана'],['Компот','180 мл',[]]],'Полуденок':[['Пиріжок з капустою','70 г',['глютен'],null,'Овочеве рагу'],['Ряжанка','180 мл',['молоко'],'Компот']]}},
+ {d:'Чт',dt:'12.11',m:{'Сніданок':[['Сирники зі сметаною','120 г',['молоко','яйця','глютен'],'Оладки на воді з повидлом','Сирники на рисовому борошні'],['Чай з молоком','180 мл',['молоко'],'Чай']],'Другий сніданок':[['Мандарин','100 г',[]]],'Обід':[['Розсольник','200 г',[]],['Курка запечена','70 г',[]],['Макарони відварні','120 г',['глютен'],null,'Рис відварний'],['Салат з капусти','50 г',[]],['Компот','180 мл',[]]],'Полуденок':[['Пудинг рисовий','120 г',['молоко','яйця'],'Рис з яблуком'],['Йогурт','125 г',['молоко'],'Банан']]}},
+ {d:'Пт',dt:'13.11',m:{'Сніданок':[['Каша манна молочна','180 г',['молоко','глютен'],'Каша рисова на воді','Каша рисова молочна'],['Хліб з джемом','40/10 г',['глютен'],null,'Хлібці рисові з джемом'],['Какао з молоком','180 мл',['молоко'],'Чай з медом']],'Другий сніданок':[['Яблуко','100 г',[]]],'Обід':[['Суп овочевий зі сметаною','200 г',['молоко'],'Суп овочевий'],['Риба тушкована','70 г',['риба']],['Картопля відварна','130 г',[]],['Компот','180 мл',[]]],'Полуденок':[['Вареники з картоплею','150 г',['глютен'],null,'Картопля запечена з овочами'],['Кефір','180 мл',['молоко'],'Компот']]}}
+];
+const DIETS=[['std','Звичайне','Загальне меню групи'],['nomilk','Без молочних продуктів','Алергія або непереносимість лактози — потрібна довідка від лікаря'],['nogluten','Без глютену','Целіакія — потрібна довідка від лікаря']];
+const dietName=t=>DIETS.find(d=>d[0]===t)[1];
+function vZdo(){
+  const f=FM(),z=f.zdo,K=KIDS.ivan;
+  const head=`<div class="card zhead">${kava('ivan')}<div><h3>${K.full}</h3><div class="m">ЗДО № 45 · група «Сонечко» · вихователька Бондар Ірина Миколаївна</div></div>${f.abs.length?chp('y','cal','Не прийде 12–14.11',0):chp('ok','check','Сьогодні в садку з 07:55',0)}</div>`;
+  const tabs=`<div class="tools ztabs"><div class="seg">${[['day','День у садку'],['food','Харчування'],['pay','Оплата']].map(t=>`<button class="${z.tab===t[0]?'on':''}" data-a="zdo-tab" data-s="${t[0]}">${t[1]}</button>`).join('')}</div><button class="btn ghost sm" data-a="abs-open">${ic('cal','s20')}Повідомити, що не прийде</button></div>`;
+  const body=z.tab==='food'?zFood():z.tab==='pay'?zPay():zDay();
+  return ph('Садок',{sm:1,crumb:[['Послуги для дітей','kids'],['Іван','kid','ivan'],['Садок']]})+head+tabs+body;
+}
+function zDay(){
+  const f=FM(),z=f.zdo,D=ZDAYS[z.date],n=D.items.filter(x=>x[4]).length;
+  return `<div class="card ksec" style="margin-top:16px">${ksec('img','День у садку',chp('b','img',n+' фото',0))}
+   <div class="zdates">${ZDAYS.map((x,i)=>`<button class="${z.date===i?'on':''}" data-a="zdo-date" data-s="${i}">${x.lbl}, ${x.d}</button>`).join('')}</div>
+   <div class="zt">${D.items.map(x=>`<div><time>${x[0]}</time><span class="vsq p">${ic(x[1],'s20')}</span><div><b>${x[2]}</b><small>${x[3]}</small></div>${x[4]?`<button class="zph" data-a="zdo-photo" data-s="${x[4]}" data-t="${x[2]}|${x[0]}">${zPhoto(x[4])}<i>фото</i></button>`:'<span></span>'}</div>`).join('')}</div>
+   ${D.note?`<div class="znote">${ic('msg')}<div><b>Від виховательки:</b> ${D.note}</div></div>`:''}${srcl()}</div>
+   ${agree('Фото в садку: згода батьків усіх дітей групи, хто додає фото і хто їх бачить (лише батьки дітей групи), скільки вони зберігаються, як не показувати обличчя інших дітей.')}`;
+}
+function zFood(){
+  const f=FM(),z=f.zdo,M=ZMENU[z.fd],t=f.diet.t,req=f.diet.req;
+  const dish=x=>{const alt=t==='nomilk'?x[3]:t==='nogluten'?x[4]:null;
+    return `<div><div><b>${alt||x[0]}${alt?`<s>${x[0]}</s>`:''}</b><small>${x[1]}</small></div><span class="zal">${alt?chp('ok','check','заміна'):x[2].map(a=>chp('g','',a)).join('')}</span></div>`};
+  const dietBox=`<div class="req${req?' warn':''}" style="margin-top:4px">${ic(req?'clock':'food')}<div><b>Тип харчування: ${dietName(t)}</b><small>${req?`На погодженні в садку: ${dietName(req.t).toLowerCase()} · довідку надіслано онлайн`:t==='std'?'Загальне меню групи. Якщо потрібне окреме харчування, надішліть довідку від лікаря онлайн.':'Окреме меню погоджено. У меню нижче показано заміни.'}</small></div>${req?'':`<button class="btn sm sec" data-a="diet-open">Змінити</button>`}</div>${req?demo([['diet-ok','Медсестра садка погодила']],'Демо · що робить садок'):''}`;
+  return `<div class="card ksec" style="margin-top:16px">${ksec('food','Харчування')}${dietBox}
+   <div class="sub2">Меню на тиждень · 09–13.11</div><div class="zdays">${ZMENU.map((x,i)=>`<button class="${z.fd===i?'on':''}" data-a="zdo-fd" data-s="${i}">${x.d}<small>${x.dt}</small></button>`).join('')}</div>
+   ${Object.entries(M.m).map(([meal,L])=>`<div class="zmeal"><h4>${meal}</h4><div class="lrows">${L.map(dish).join('')}</div></div>`).join('')}
+   <div class="acts" style="margin-top:18px"><a class="lnk sm" data-a="zdo-tab" data-s="pay">Оплата харчування →</a></div>${srcl()}</div>
+   ${agree('Хто вносить меню і склад страв (садок чи постачальник харчування), звідки дані про алергени і як погоджують окреме меню.')}`;
+}
+function zPay(){
+  const f=FM(),p=f.fee.nov,ab=f.abs.length;
+  return `<div class="card ksec" style="margin-top:16px">${ksec('card','Оплата харчування',p?chp('ok','check','Сплачено '+TODAY.slice(0,5),0):chp('y','clock','Сплатити до 15.11',0))}
+   <div class="sub2" style="margin-top:0">Листопад 2026</div>
+   <div class="zsum"><div><span>Нараховано: 21 день × 74,29 ₴</span><b>1 560 ₴</b></div><div><span>Знижка 50% — багатодітна сім’я</span><b>−780 ₴</b></div><div class="t"><span>До сплати</span><span>780 ₴</span></div></div>
+   ${ab?fInfo('<b>Перерахунок:</b> дні відсутності 12–14.11 (3 дні) — −111 ₴. Суму буде зменшено в рахунку за грудень.','ok'):''}
+   ${p?'':`<div class="acts" style="margin-top:16px"><button class="btn" data-a="fee-open">Оплатити 780 ₴</button></div>`}
+   <div class="rcs"><button class="rc${f.autopay?' on':''}" data-a="zdo-auto">${cbx(f.autopay)}<div><b>Автоплатіж щомісяця з картки •••• 4521</b><small>Списання 5-го числа. Напередодні нагадаємо про суму.</small></div></button></div>
+   <div class="sub2">Історія</div><div class="lrows">${[['Жовтень 2026','780 ₴ · сплачено 02.10'],['Вересень 2026','780 ₴ · сплачено 02.09'],['Серпень 2026','780 ₴ · сплачено 03.08']].map(r=>`<div><div><b>${r[0]}</b><small>${r[1]}</small></div><a class="lnk sm" data-a="toast" data-t="Демо: квитанцію завантажено">Квитанція</a></div>`).join('')}</div>${srcl()}</div>
+   ${agree('Звідки Портал бере нарахування батьківської плати за харчування, як враховуються дні відсутності і куди передається факт оплати.')}`;
+}
+function dietModal(){
+  const f=FM(),sel=f.dietSel||f.diet.t,can=sel!==f.diet.t&&(sel==='std'||f.dietDoc);
+  modal(`<h3>Тип харчування — Іван</h3><p>Садок готує окреме меню, якщо є медичні показання. Довідку від лікаря надішліть онлайн — у садок іти не треба.</p>
+   <div class="rcs">${DIETS.map(d=>`<button class="rc${sel===d[0]?' on':''}" data-a="diet-t" data-s="${d[0]}">${rb(sel===d[0])}<div><b>${d[1]}</b><small>${d[2]}</small></div></button>`).join('')}</div>
+   ${sel!=='std'?`<div class="fdt">Довідка від лікаря <i>*</i></div>${f.dietDoc?`<div class="ffile">${ic('file')}<div><b>довідка_харчування_Іван.pdf</b><small>0,6 MB · завантажено</small></div><a class="flink" data-a="diet-upl">Видалити</a></div>`:`<button class="dz" data-a="diet-upl">${ic('upl')}<b>Перетягніть сюди файл або <u>завантажте зі свого носія</u></b><small>до 3.0 MB · JPG, PNG або PDF</small></button>`}`:''}
+   <div class="acts"><button class="btn" data-a="diet-send" ${can?'':'disabled'}>Надіслати в садок</button></div>`);
+}
+function photoModal(k,t){
+  const [title,time]=(t||'').split('|');
+  modal(`<h3>${title||'Фото'}</h3><p>${time?`Сьогодні о ${time} · `:''}ЗДО № 45, група «Сонечко»</p><div class="zbig">${zPhoto(k)}</div><div class="acts"><button class="btn sm" data-a="toast" data-t="Демо: фото завантажено">${ic('dl','s20')}Завантажити</button></div>`,1);
 }
 
 /* ---------- заява до 1 класу: сторінка в кабінеті (статус, заява другого з батьків) ---------- */
@@ -1637,6 +1786,20 @@ const KACT={
  'sz-retry':()=>{FM().sez.auth='none';render()},
  /* садок щодня */
  'abs-open':()=>absModal(),
+ /* садок щодня */
+ 'zdo-day':()=>{FM().zdo.tab='day';mclose();go('zdo','ivan')},
+ 'zdo-food':()=>{FM().zdo.tab='food';mclose();go('zdo','ivan')},
+ 'zdo-pay':()=>{FM().zdo.tab='pay';mclose();go('zdo','ivan')},
+ 'zdo-tab':d=>{FM().zdo.tab=d.s;render()},
+ 'zdo-date':d=>{FM().zdo.date=+d.s;render()},
+ 'zdo-fd':d=>{FM().zdo.fd=+d.s;render()},
+ 'zdo-photo':d=>photoModal(d.s,d.t),
+ 'zdo-auto':()=>{const f=FM();f.autopay=!f.autopay;render();toast(f.autopay?'Автоплатіж увімкнено':'Автоплатіж вимкнено')},
+ 'diet-open':()=>{const f=FM();f.dietSel=f.diet.t;f.dietDoc=false;dietModal()},
+ 'diet-t':d=>{FM().dietSel=d.s;dietModal()},
+ 'diet-upl':()=>{const f=FM();f.dietDoc=!f.dietDoc;dietModal()},
+ 'diet-send':()=>{const f=FM(),s=f.dietSel;if(s===f.diet.t)return;if(s==='std'){f.diet.t='std';mclose();render();toast('Повернули звичайне харчування');return}if(!f.dietDoc)return;f.diet.req={t:s};kapp('ivan',['Окреме харчування: '+dietName(s).toLowerCase(),TODAY,'y','На погодженні']);mclose();render();toast('Надіслано в садок. Медсестра погодить окреме меню')},
+ 'diet-ok':()=>{const f=FM(),r=f.diet.req;if(!r)return;f.diet.t=r.t;f.diet.req=null;const a=f.kapps.ivan.find(x=>x[0].startsWith('Окреме харчування'));if(a){a[2]='ok';a[3]='Погоджено'}note('Садок погодив окреме харчування Івана: '+dietName(r.t).toLowerCase(),['zdo','ivan']);render();toast('Погоджено. У меню з’явилися заміни')},
  'abs-r':d=>{FM().absR=d.s;absModal()},
  'abs-send':()=>{const f=FM();f.abs.unshift({when:'12–14.11.2026',why:f.absR});kapp('ivan',['Повідомлення про відсутність · 12–14.11',TODAY,'ok','Садок отримав']);mclose();render();toast('ЗДО № 45 отримав повідомлення')},
  'fee-open':()=>feeModal(),
@@ -1813,6 +1976,24 @@ const FLOWS=[
   {t:'Познач обидва пункти.',sel:'[data-a="sz-cons"]:not(.on)',done:()=>S.fam.sez.w&&S.fam.sez.w.cons.every(Boolean)},
   {t:'Натисни <b>«Підписати через Дію»</b>.',sel:'[data-a="sz-sign"]',done:()=>S.fam.q.st==='queue'},
   {t:'Заявку зареєстровано: у рамці видно місце в кожному садку. Портал отримує подію від СЕД ЗДО і показує заявку в «Мої послуги».',manual:1}
+ ]},
+ {id:'zday',name:'Садок: день дитини — заняття і фото',ds:'Розклад дня з відмітками виховательки, що їв, заняття і фото',min:1,start:()=>freshK('kid','ivan'),steps:[
+  {t:'Іван ходить у ЗДО № 45. На картці садка натисни <b>«День у садку»</b>.',sel:'.acts [data-a="zdo-day"]',done:()=>S.v==='zdo'&&S.fam.zdo.tab==='day'},
+  {t:'День дитини: коли прийшов, що їв, які були заняття і сон, з фото від виховательки. Відкрий фото з малювання.',sel:'.zph[data-s="leaves"]',done:()=>!!document.querySelector('#mdl .zbig')},
+  {t:'Закрий фото і подивись учорашній день: натисни <b>«Понеділок, 09.11»</b>.',sel:'[data-a="zdo-date"][data-s="1"]',done:()=>S.fam.zdo.date===1},
+  {t:'Журнал зберігається за кожен день. Фото бачать лише батьки дітей цієї групи.',manual:1}
+ ]},
+ {id:'zfood',name:'Садок: харчування — меню, тип і оплата',ds:'Меню на тиждень з алергенами, окреме харчування за довідкою онлайн, оплата',min:2,start:()=>freshK('kid','ivan'),steps:[
+  {t:'На картці садка натисни <b>«Меню»</b>.',sel:'.acts [data-a="zdo-food"]',done:()=>S.v==='zdo'&&S.fam.zdo.tab==='food'},
+  {t:'Меню на кожен день тижня з вагою і алергенами. Обери четвер.',sel:'[data-a="zdo-fd"][data-s="3"]',done:()=>S.fam.zdo.fd===3},
+  {t:'Якщо дитині потрібне окреме харчування, змініть його тут. Натисни <b>«Змінити»</b>.',sel:'[data-a="diet-open"]',done:()=>inMdl('diet-send')},
+  {t:'Обери <b>«Без молочних продуктів»</b>.',sel:'#mdl [data-a="diet-t"][data-s="nomilk"]',done:()=>S.fam.dietSel==='nomilk'},
+  {t:'Додай довідку від лікаря — онлайн, у садок іти не треба.',sel:'#mdl [data-a="diet-upl"]',done:()=>S.fam.dietDoc},
+  {t:'Натисни <b>«Надіслати в садок»</b>.',sel:'#mdl [data-a="diet-send"]',done:()=>!!S.fam.diet.req},
+  {t:'Медсестра садка погоджує. Натисни в демо-панелі <b>«Медсестра садка погодила»</b>.',sel:'[data-a="diet-ok"]',done:()=>S.fam.diet.t==='nomilk'},
+  {t:'У меню з’явилися заміни страв. Тепер оплата: відкрий вкладку <b>«Оплата»</b>.',sel:'[data-a="zdo-tab"][data-s="pay"]',done:()=>S.fam.zdo.tab==='pay'},
+  {t:'Розрахунок суми зі знижкою. Натисни <b>«Оплатити 780 ₴»</b>.',sel:'[data-a="fee-open"]',done:()=>inMdl('fee-pay')},
+  {t:'Натисни <b>«Оплатити 780 ₴»</b>.',sel:'#mdl [data-a="fee-pay"]',done:()=>S.fam.fee.nov}
  ]},
  {id:'kgday',name:'Садок щодня: відсутність і плата',ds:'Повідомити, що дитина не прийде; оплатити батьківську плату',min:1,start:()=>freshK('kid','ivan'),steps:[
   {t:'Іван ходить у ЗДО № 45. Захворів? Натисни <b>«Повідомити, що не прийде»</b>.',sel:'[data-a="abs-open"]',done:()=>inMdl('abs-send')},
